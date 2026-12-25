@@ -36,6 +36,8 @@
   let selected = styleById[routeId()]?.id || styles[0].id;
   let view = "tree";
   let selectedRegion = "";
+  let groupSelection = null;
+  let drawerOpen = false;
   const openKeys = new Set(["family:" + styleById[selected].family, "group:" + styleById[selected].group.id + ":" + styleById[selected].family]);
   $("atlas-title").textContent = subject.title;
   $("atlas-description").textContent = subject.description;
@@ -65,6 +67,9 @@
   function renderResults() {
     const previousScroll = results.querySelector(".graph-scroll");
     const scrollX = previousScroll?.scrollLeft || 0, scrollY = previousScroll?.scrollTop || 0;
+    const natural = previousScroll?.classList.contains("graph-natural");
+    document.body.classList.toggle("tree-mode", view === "tree");
+    document.body.classList.toggle("detail-open", view === "tree" && drawerOpen);
     const list = visibleStyles();
     $("result-count").textContent = list.length + " styles";
     if (!list.length) {
@@ -78,12 +83,54 @@
       ).join("") + '</div>';
       return;
     }
+    if (view === "directory") {
+    results.innerHTML = data.families.map(f => {
+      const members = list.filter(s => s.family === f.id);
+      if (!members.length) return "";
+      const groups = data.groups.map(g => {
+        const membersOfGroup = members.filter(s => s.group.id === g.id);
+        if (!membersOfGroup.length) return "";
+        const key = "group:" + g.id + ":" + f.id;
+        return details(key, '<span>' + esc(g.name) + '</span><small class="group-count">' + membersOfGroup.length + '</small>',
+          '<div class="group-rows">' + membersOfGroup.map(row).join("") + '</div>', "style-group");
+      }).join("");
+      const icon = '<span class="family-icon" style="--family-bg:' + f.bg + ';--family-ink:' + f.ink + '">' + esc(f.symbol) + '</span>';
+      return details("family:" + f.id, '<span class="family-title">' + esc(f.label) + '<small>' + esc(f.en) + ' · ' + members.length + '</small></span>',
+        '<div class="tree-children">' + groups + '</div>', "family-group", icon);
+    }).join("");
+    results.querySelectorAll("details").forEach(el => el.addEventListener("toggle", () => {
+      if (!el.isConnected) return;
+      if (el.open) openKeys.add(el.dataset.key); else openKeys.delete(el.dataset.key);
+    }));
+      return;
+    }
     results.replaceChildren(view === "map"
       ? AtlasViews.map(list, selected, selectedRegion)
       : AtlasViews.graph(list, data.families, data.groups, selected, openKeys, Boolean(search.value.trim() || filter.value)));
-
+    const graphScroll = results.querySelector(".graph-scroll");
+    if (graphScroll) {
+      if (natural) {
+        graphScroll.classList.add("graph-natural");
+        const button = results.querySelector(".graph-tools button");
+        if (button) { button.textContent = "화면에 맞추기"; button.setAttribute("aria-pressed", "true"); }
+      }
+      graphScroll.scrollLeft = scrollX; graphScroll.scrollTop = scrollY;
+    }
   }
   function renderDetail() {
+    if (groupSelection) {
+      const members = styles.filter(s => groupSelection === "root" ||
+        groupSelection === "family:" + s.family ||
+        groupSelection === "group:" + s.group.id + ":" + s.family);
+      const group = members[0];
+      const title = groupSelection === "root" ? subject.title :
+        groupSelection.startsWith("family:") ? familyById[group?.family]?.label : group?.group.name;
+      detail.innerHTML = '<div class="detail-body"><h3>' + esc(title) + '</h3><p class="detail-description">' +
+        esc(groupSelection.startsWith("group:") ? group?.group.note : "이 묶음의 스타일을 선택해 상세 정보를 살펴보세요.") +
+        '</p>' + members.map(s => '<button type="button" class="style-row" data-style="' + esc(s.id) + '">' + esc(s.name) + '</button>').join("") + '</div>';
+      addDrawerClose();
+      return;
+    }
     if (!visibleStyles().length) {
       detail.innerHTML = '<p class="empty">검색 조건에 맞는 스타일을 선택해 주세요.</p>';
       return;
@@ -101,16 +148,56 @@
       '<div class="detail-tags">' + s.flavor.split(",").map(t => '<span class="pill">' + esc(t.trim()) + '</span>').join("") + '</div>' +
       '<p class="detail-description">' + esc(s.group.note) + '</p>' +
       '<a class="detail-source" href="' + esc(reference?.url || "https://styles.bjcp.org/bjcp-2021-beer") + '" target="_blank" rel="noopener noreferrer">BJCP 2021 ' + esc(reference?.code || "전체 지침") + ' ↗</a></div>';
+    renderStyleContext(s);
+    addDrawerClose();
+  }
+  function renderStyleContext(s) {
+    const context = data.context;
+    if (!context) return;
+    const override = context.overrides?.[s.id];
+    const family = override?.family || s.family;
+    const fermentation = context.fermentation[family] || context.fermentation.mixed;
+    const body = detail.querySelector(".detail-body");
+    const section = document.createElement("section");
+    section.className = "style-context";
+    function links(ids) {
+      return (ids || []).map(id => window.ATLAS.sources[id]).filter(Boolean).map(source =>
+        '<a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(source.name) + ' ↗</a>'
+      ).join(" · ");
+    }
+    section.innerHTML = '<h4>발효와 숙성</h4><strong>' + esc(fermentation.title) + '</strong><p>' +
+      esc(fermentation.text) + '</p>' +
+      (override?.extra ? '<p>' + esc(override.extra) + '</p>' : '') +
+      '<div class="context-sources">' + links([...fermentation.sources, ...(override?.sources || [])].filter((v,i,a)=>a.indexOf(v)===i)) + '</div>' +
+      '<h4>홉과 양조의 역사</h4><p>' + esc(context.hops.text) + '</p>' +
+      '<div class="context-sources">' + links(context.hops.sources) + '</div>';
+    const history = context.groups?.[s.group.id];
+    if (history) {
+      const block = document.createElement("div");
+      block.innerHTML = '<h4>이 스타일 계열의 배경</h4><p>' + esc(history.text) +
+        '</p><div class="context-sources">' + links(history.sources) + '</div>';
+      section.prepend(block);
+    }
+    body.insertBefore(section, body.querySelector(".detail-source"));
+  }
+  function addDrawerClose() {
+    if (view !== "tree") return;
+    const close = document.createElement("button");
+    close.type = "button"; close.className = "drawer-close"; close.textContent = "닫기 ×";
+    close.onclick = () => { drawerOpen = false; document.body.classList.remove("detail-open"); };
+    detail.prepend(close);
   }
   function selectStyle(id, updateRoute = true) {
     if (!styleById[id]) return;
-    selected = id;
+    selected = id; groupSelection = null;
+    if (view === "tree") { drawerOpen = true; document.body.classList.add("detail-open"); }
     results.querySelectorAll("[data-style]").forEach(el => el.setAttribute("aria-pressed", String(el.dataset.style === id)));
     if (view === "tree") renderResults();
     renderDetail();
     if (updateRoute) history.replaceState(null, "", "#style/" + encodeURIComponent(id));
   }
   function refresh() {
+    groupSelection = null;
     const list = visibleStyles();
     if (list.length && !list.some(s => s.id === selected)) selected = list[0].id;
     if (search.value.trim() || filter.value) {
@@ -119,6 +206,11 @@
     renderResults(); renderDetail();
   }
   results.addEventListener("click", e => {
+    const group = e.target.closest("[data-group]");
+    if (group) {
+      groupSelection = group.dataset.group; drawerOpen = true;
+      document.body.classList.add("detail-open"); renderDetail(); return;
+    }
     const toggle = e.target.closest("[data-toggle]");
     if (toggle) {
       const key = toggle.dataset.toggle;
@@ -138,6 +230,10 @@
     selectStyle(button.dataset.style);
     if (matchMedia("(max-width:760px)").matches) detail.scrollIntoView({behavior:"smooth",block:"start"});
   });
+  detail.addEventListener("click", e => {
+    const button = e.target.closest("[data-style]");
+    if (button) selectStyle(button.dataset.style);
+  });
   results.addEventListener("keydown", e => {
     if ((e.key === "Enter" || e.key === " ") && e.target.closest("svg [role=button]")) {
       e.preventDefault(); e.target.closest("[role=button]").dispatchEvent(new MouseEvent("click", {bubbles:true}));
@@ -147,9 +243,9 @@
   filter.addEventListener("change", () => { selectedRegion = ""; refresh(); });
   document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => {
     view = button.dataset.view;
-    selectedRegion = "";
+    selectedRegion = ""; groupSelection = null; drawerOpen = false;
     document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
-    renderResults();
+    renderResults(); renderDetail();
   }));
   window.addEventListener("hashchange", () => {
     const id = routeId();
