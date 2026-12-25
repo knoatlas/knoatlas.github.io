@@ -73,9 +73,25 @@ window.AtlasViews = (() => {
     "영국":[-2,54],"아일랜드":[-8,53],"벨기에":[4.5,50.8],"프랑스":[2,46],
     "발트 지역":[21,57],"발트해 연안":[21,57],"벨기에 계열":[4.5,50.8],"영국 계열":[-2,54]
   };
+  let mapFrame = null, mapSignature = "";
+  const worldWidth = 900, worldHeight = 410;
+  function boundedFrame(x, y, width) {
+    const w = Math.max(150, Math.min(worldWidth, width));
+    const h = w * worldHeight / worldWidth;
+    return {x:Math.max(0, Math.min(worldWidth-w, x)), y:Math.max(0, Math.min(worldHeight-h, y)), w, h};
+  }
+  function fitRegions(names) {
+    const points = names.map(r => locations[r]).filter(Boolean)
+      .map(([lon,lat]) => [(lon+180)*2.5, (85-lat)*2.5]);
+    if (!points.length) return boundedFrame(0,0,worldWidth);
+    const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
+    const left=Math.min(...xs), right=Math.max(...xs), top=Math.min(...ys), bottom=Math.max(...ys);
+    const w=Math.min(worldWidth, Math.max(360, right-left+100, (bottom-top+90)*worldWidth/worldHeight));
+    return boundedFrame((left+right-w)/2, (top+bottom-w*worldHeight/worldWidth)/2, w);
+  }
   function map(styles, selected, region) {
     const wrap = document.createElement("div"); wrap.className="map-view";
-    const svg = svgEl("svg",{viewBox:"0 0 900 410",role:"group","aria-label":"스타일 전통 지역 지도"});
+    const svg = svgEl("svg",{viewBox:"0 0 900 410",role:"group","aria-label":"스타일 전통 지역 지도",class:"interactive-map"});
     svg.append(svgEl("rect",{width:900,height:410,fill:"#e2ebeb"}));
     WORLD.forEach(c => {
       const d = c.rings.map(r => r.map(([x,y],i)=>(i?"L":"M")+x+" "+y).join(" ")+" Z").join(" ");
@@ -88,7 +104,54 @@ window.AtlasViews = (() => {
       const dot = svgEl("circle",{cx:x,cy:y,r:region===r?8:6,fill:region===r?"#214c3e":"#a76d24",stroke:"#fffdf7","stroke-width":2,tabindex:0,role:"button","data-region":r,"aria-label":r+" "+items.length+"개 스타일"});
       dot.append(svgEl("title",{},r));svg.append(dot);
     });
-    wrap.append(svg);
+    const signature = [...buckets.keys()].sort().join("|");
+    if (!mapFrame || signature !== mapSignature) {
+      mapSignature = signature; mapFrame = fitRegions([...buckets.keys()]);
+    }
+    const tools=document.createElement("div");tools.className="map-tools";
+    const scale=document.createElement("span");scale.className="map-scale";scale.setAttribute("aria-live","polite");
+    function update() {
+      svg.setAttribute("viewBox",[mapFrame.x,mapFrame.y,mapFrame.w,mapFrame.h].join(" "));
+      scale.textContent=Math.round(worldWidth/mapFrame.w*100)+"%";
+    }
+    function zoom(factor, anchorX=.5, anchorY=.5) {
+      const old=mapFrame, width=Math.max(150,Math.min(worldWidth,old.w/factor));
+      const height=width*worldHeight/worldWidth;
+      mapFrame=boundedFrame(old.x+old.w*anchorX-width*anchorX,old.y+old.h*anchorY-height*anchorY,width);
+      update();
+    }
+    function control(label, description, action) {
+      const button=document.createElement("button");button.type="button";button.textContent=label;
+      button.setAttribute("aria-label",description);button.onclick=action;tools.append(button);
+    }
+    control("−","지도 축소",()=>zoom(1/1.5));
+    control("+","지도 확대",()=>zoom(1.5));
+    control("지역 맞춤","표시된 지역을 한 화면에 맞추기",()=>{mapFrame=fitRegions([...buckets.keys()]);update();});
+    control("세계 전체","세계지도 전체 보기",()=>{mapFrame=boundedFrame(0,0,worldWidth);update();});
+    tools.append(scale);wrap.append(tools,svg);update();
+    svg.addEventListener("wheel",e=>{
+      e.preventDefault();
+      const rect=svg.getBoundingClientRect();
+      zoom(e.deltaY<0?1.2:1/1.2,(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height);
+    },{passive:false});
+    let drag=null, moved=false;
+    svg.addEventListener("pointerdown",e=>{
+      if (e.button!==0) return;
+      drag={x:e.clientX,y:e.clientY,frame:{...mapFrame},pointer:e.pointerId};moved=false;
+    });
+    svg.addEventListener("pointermove",e=>{
+      if (!drag) return;
+      const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+      if (!moved && Math.hypot(dx,dy)<4) return;
+      if (!moved) {moved=true;svg.setPointerCapture(e.pointerId);}
+      const rect=svg.getBoundingClientRect();
+      mapFrame=boundedFrame(drag.frame.x-dx/rect.width*drag.frame.w,drag.frame.y-dy/rect.height*drag.frame.h,drag.frame.w);
+      update();
+    });
+    function endDrag(){drag=null;}
+    svg.addEventListener("pointerup",endDrag);
+    svg.addEventListener("pointercancel",endDrag);
+    svg.addEventListener("click",e=>{if(moved){e.stopPropagation();moved=false;}},true);
     const caption = document.createElement("p"); caption.className="map-caption";
     caption.textContent = "대표 전통 지역을 선택하세요. 실제 생산지는 다를 수 있습니다."; wrap.append(caption);
     const buttons = document.createElement("div"); buttons.className="region-buttons";

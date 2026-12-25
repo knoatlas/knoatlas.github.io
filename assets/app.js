@@ -148,7 +148,37 @@
       '<div class="detail-tags">' + s.flavor.split(",").map(t => '<span class="pill">' + esc(t.trim()) + '</span>').join("") + '</div>' +
       '<p class="detail-description">' + esc(s.group.note) + '</p>' +
       '<a class="detail-source" href="' + esc(reference?.url || "https://styles.bjcp.org/bjcp-2021-beer") + '" target="_blank" rel="noopener noreferrer">BJCP 2021 ' + esc(reference?.code || "전체 지침") + ' ↗</a></div>';
+    renderStyleContext(s);
     addDrawerClose();
+  }
+  function renderStyleContext(s) {
+    const context = data.context;
+    if (!context) return;
+    const override = context.overrides?.[s.id];
+    const family = override?.family || s.family;
+    const fermentation = context.fermentation[family] || context.fermentation.mixed;
+    const body = detail.querySelector(".detail-body");
+    const section = document.createElement("section");
+    section.className = "style-context";
+    function links(ids) {
+      return (ids || []).map(id => window.ATLAS.sources[id]).filter(Boolean).map(source =>
+        '<a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(source.name) + ' ↗</a>'
+      ).join(" · ");
+    }
+    section.innerHTML = '<h4>발효와 숙성</h4><strong>' + esc(fermentation.title) + '</strong><p>' +
+      esc(fermentation.text) + '</p>' +
+      (override?.extra ? '<p>' + esc(override.extra) + '</p>' : '') +
+      '<div class="context-sources">' + links([...fermentation.sources, ...(override?.sources || [])].filter((v,i,a)=>a.indexOf(v)===i)) + '</div>' +
+      '<h4>홉과 양조의 역사</h4><p>' + esc(context.hops.text) + '</p>' +
+      '<div class="context-sources">' + links(context.hops.sources) + '</div>';
+    const history = context.groups?.[s.group.id];
+    if (history) {
+      const block = document.createElement("div");
+      block.innerHTML = '<h4>이 스타일 계열의 배경</h4><p>' + esc(history.text) +
+        '</p><div class="context-sources">' + links(history.sources) + '</div>';
+      section.prepend(block);
+    }
+    body.insertBefore(section, body.querySelector(".detail-source"));
   }
   function addDrawerClose() {
     if (view !== "tree") return;

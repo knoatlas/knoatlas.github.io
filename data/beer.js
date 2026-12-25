@@ -89,7 +89,7 @@ window.ATLAS_DATA.beer = {
         ["rauchbier","라우흐비어","Rauchbier","훈연 맥아의 향을 특징으로 하는 독일식 맥주입니다.","독일","연기, 토스트"]
       ]}
   ],
-  sources: ["bjcp","ba","process","lager","czech"]
+  sources: ["bjcp","ba","process","ancient","lager","czech","hopsHistory","hopsScience","hopTrade","yeast","temp","microbes"]
 };
 // Primary fermentation tags for styles whose editorial group spans families.
 window.ATLAS_DATA.beer.familyOverrides = {
@@ -319,4 +319,73 @@ window.ATLAS_DATA.beer.bjcpReferences = {
     "code": "6B",
     "url": "https://styles.bjcp.org/bjcp-2021-beer/6/6b-rauchbier"
   }
+};
+
+// Historical and process context used by the guide and individual style panels.
+window.ATLAS_DATA.beer.context = {
+  fermentation: {
+    ale: {
+      title:"에일 · 상면발효 전통",
+      text:"주로 S. cerevisiae 계열 효모를 사용합니다. 전통적인 발효조에서는 활발한 발효 중 효모가 거품과 함께 표면에 모여 이를 거두어 재사용할 수 있었습니다. 현대 발효조에서는 에일 효모도 바닥에 모입니다. 보통 실온에 가까운 비교적 높은 온도에서 발효하며, 균주에 따라 과일 향을 내는 에스터가 두드러질 수 있습니다.",
+      sources:["yeast","microbes","temp"]
+    },
+    lager: {
+      title:"라거 · 하면발효와 저온 숙성",
+      text:"주로 저온에 적응한 S. pastorianus 계열 효모를 사용합니다. 전통적으로 효모가 바닥에 모이는 양상과 연결되며, 전형적인 라거 발효 온도는 약 7~15°C이지만 균주와 공정에 따라 달라집니다. 발효 후 차갑게 저장하는 라거링은 효모 침전과 향미 변화에 기여합니다. 발효 온도와 숙성 온도는 서로 다른 단계의 값입니다.",
+      sources:["lager","yeast","temp"]
+    },
+    mixed: {
+      title:"자연·혼합발효",
+      text:"효모와 유산균 등 여러 미생물이 산미와 향에 관여할 수 있습니다. 자연 유입과 배양 미생물 접종은 구별되는 방식입니다. 산미가 있다고 모두 자연발효인 것은 아니며, 산미 형성 방법은 스타일과 생산자에 따라 달라집니다.",
+      sources:["microbes","bjcp"]
+    }
+  },
+  // Styles with different fermentation and conditioning traditions.
+  overrides: {
+    kolsch:{family:"ale", extra:"쾰시는 에일 효모로 발효한 뒤 저온 숙성하는 전통입니다. 차가운 숙성만으로 라거 효모를 썼다고 판단할 수 없습니다.",sources:["bjcp"]},
+    altbier:{family:"ale", extra:"알트비어는 상면발효 후 저온 숙성하는 전통입니다. 효모와 숙성 방식이 각각의 특징에 기여합니다.",sources:["bjcp"]},
+    "california-common":{family:"lager", extra:"라거 효모를 비교적 따뜻한 조건에서 발효하는 전통으로, 온도만으로 효모 계열을 판정하기 어렵습니다.",sources:["bjcp"]},
+    "baltic-porter":{family:"lager", extra:"포터 계열의 역사와 연결되지만 오늘날 라거 효모를 사용하는 경우가 흔합니다. 생산자에 따라 발효 방식이 다릅니다.",sources:["bjcp"]},
+    gose:{family:"mixed", extra:"고제의 산미는 유산균 발효 등으로 형성할 수 있습니다. 반드시 환경 미생물에 맡겨 발효하는 것은 아닙니다.",sources:["bjcp"]},
+    "berliner-weisse":{family:"mixed", extra:"베를리너 바이세는 유산균이 만드는 산미가 중요합니다. 산미 형성과 효모 발효의 순서는 양조 방식에 따라 달라집니다.",sources:["bjcp"]},
+    "rauchbier":{family:"lager", extra:"라우흐비어의 대표적인 밤베르크 양식은 훈연 맥아와 라거 발효를 연결합니다. 훈연은 원료 처리 방식입니다.",sources:["bjcp"]},
+    "biere-de-garde":{family:"ale", extra:"비에르 드 가르드는 저장 전통과 연결되며 에일 또는 라거 효모를 쓰는 사례가 있습니다.",sources:["bjcp"]},
+    "bitter":{family:"ale",extra:"영국 비터는 캐스크에서 추가 발효와 숙성을 거치는 전통이 있습니다.",sources:["bjcp"]},
+    lambic:{family:"mixed",extra:"람빅은 식힌 맥즙에 환경 미생물이 유입되고 여러 미생물이 시간에 따라 작용하는 전통입니다.",sources:["microbes","bjcp"]},
+    gueuze:{family:"mixed",extra:"괴즈는 숙성 단계가 다른 람빅을 섞어 병에서 재발효하는 전통과 연결됩니다.",sources:["bjcp"]},
+    kriek:{family:"mixed",extra:"람빅 계열 크릭은 체리를 활용합니다. 과일 첨가와 후속 발효가 향미에 영향을 줍니다.",sources:["bjcp"]}
+  },
+  hops: {
+    title:"왜 맥주에 홉을 넣게 되었을까?",
+    text:"중세 유럽의 곡물 발효 음료에는 여러 식물 재료가 쓰였습니다. 홉 사용은 중세 기록에서 확인되며, 쓴맛과 향을 더하고 일부 미생물의 성장을 억제하는 성질이 양조와 저장에 유용했습니다. 홉이 널리 쓰이는 과정은 수도원과 도시 양조, 교역, 지역의 규제와도 얽혀 있었습니다. 지역마다 전환 시점이 달랐습니다. 오늘날에는 끓임 중 홉의 알파산이 쓴맛에 기여하고, 후반 첨가나 드라이 호핑은 향을 강조하는 데 쓰입니다.",
+    sources:["hopsHistory","hopsScience","hopTrade"]
+  }
+};
+window.ATLAS_DATA.beer.guide = {
+  process: [
+    {title:"제맥과 당화",text:"보리를 싹 틔우고 건조해 맥아를 만듭니다. 맥아를 물과 섞어 효소가 전분을 발효 가능한 당으로 분해하도록 합니다. 맥아를 건조하고 볶는 방법은 색과 토스트·커피 같은 풍미에 영향을 줍니다.",source:"process"},
+    {title:"홉과 맥즙",text:"당화한 액체를 분리해 끓이고 홉을 넣는 과정에서 쓴맛 성분이 형성됩니다. 향을 살리기 위해 끓임 후 또는 발효 중 홉을 더할 수도 있습니다. 홉은 일부 미생물의 성장을 억제해 보존에도 기여합니다.",source:"hopsScience"},
+    {title:"발효와 효모",text:"효모가 당을 에탄올과 이산화탄소로 바꿉니다. 에일은 보통 라거보다 따뜻한 조건에서 발효하며, 효모의 성질과 온도는 향미에도 영향을 줍니다. 상면과 하면은 전통적인 효모 회수 양상에서 나온 표현입니다.",source:"yeast"},
+    {title:"숙성과 탄산",text:"발효 후에는 효모 침전, 향미 변화, 탄산 조절을 위해 숙성합니다. 라거는 저온 저장 전통과 밀접하지만 에일 발효 후 차갑게 숙성하는 쾰시와 알트비어도 있습니다.",source:"bjcp"}
+  ],
+  history: [
+    {title:"메소포타미아의 곡물 음료",date:"기원전 3천년기",text:"설형문자 기록에는 곡물 음료 생산과 원료 공급이 등장합니다. 양조는 식생활과 배급, 사회적 모임에 연결됐습니다. 기록만으로 당시 음료의 맛이나 현대 맥주와 같은 제조법을 확정하기는 어렵습니다.",source:"ancient"},
+    {title:"홉이 널리 쓰이기까지",date:"중세 유럽",text:"홉을 이용한 맥주에 관한 기록은 중세에 나타납니다. 그 이전과 이후에도 지역별 식물 재료가 사용됐습니다. 홉은 쓴맛과 향을 주고 저장성에도 기여해 도시 양조와 장거리 교역에 유용했습니다. 홉 사용의 확산은 지역의 생산·과세 제도와 함께 진행됐습니다.",source:"hopsHistory"},
+    {title:"바이에른의 차가운 양조",date:"근세 유럽",text:"서늘한 계절과 지하 저장 공간은 낮은 온도의 발효와 저장을 가능하게 했습니다. 저온에 적응한 효모와 양조 관행이 결합해 라거 전통이 발전했습니다. 현대 라거 효모의 형성 시기와 장소에는 여러 가설이 있습니다.",source:"lager"},
+    {title:"필스너의 등장",date:"1842년",text:"플젠에서 밝은 라거가 양조됐습니다. 지역의 물과 홉, 밝은 맥아 처리, 저온 양조가 결합한 양식은 이후 여러 지역의 밝은 라거에 영향을 주었습니다.",source:"czech"},
+    {title:"효모 과학과 냉각 기술",date:"19세기",text:"기계식 냉각은 계절에 덜 의존하는 저온 양조를 가능하게 했습니다. 순수 효모 배양과 미생물 관리는 발효의 일관성을 높였습니다. 바닥 발효와 저온 저장 관행은 이런 산업 기술보다 앞서 존재했습니다.",source:"microbes"},
+    {title:"홉 풍미의 다양화",date:"현대 크래프트 양조",text:"다양한 홉 품종과 첨가 시점을 활용하면서 페일 에일과 IPA의 풍미가 세분화됐습니다. 홉 중심 스타일에서도 색, 도수, 탁도, 발효 향이 서로 달라질 수 있습니다.",source:"ba"}
+  ]
+};
+
+window.ATLAS_DATA.beer.context.groups = {
+  "pale-ale": {text:"페일 에일과 비터는 영국의 에일 전통과 연결됩니다. 맥아 건조 방식과 홉 사용에 따라 밝은 색과 풍미의 균형이 달라집니다.",sources:["bjcp"]},
+  ipa: {text:"IPA는 영국의 페일 에일 전통에서 출발해 여러 지역에서 변형됐습니다. 현대 미국식 IPA에서는 홉 품종과 후반 첨가, 드라이 호핑으로 향을 강조합니다. 홉의 양만으로 IPA의 역사나 풍미를 설명하기는 어렵습니다.",sources:["bjcp","ba"]},
+  "dark-ale": {text:"포터와 스타우트는 어두운 맥아와 곡물 풍미가 중요한 전통입니다. 볶은 원료가 색과 향을 만들며 홉은 맥아 풍미와 균형을 이룹니다. 발틱 포터처럼 라거 효모를 사용하는 사례도 있습니다.",sources:["bjcp"]},
+  wheat: {text:"독일식 바이스비어와 벨기에식 위트비어는 모두 밀을 활용합니다. 독일식 밀맥주의 바나나·정향 향은 효모와 연결되고, 위트비어는 고수와 오렌지 껍질을 쓰는 전통이 있습니다.",sources:["bjcp"]},
+  belgian: {text:"벨기에와 주변 지역의 에일 전통은 효모 풍미, 곡물과 당류, 숙성 관행에 따라 다양합니다. 세종과 두벨, 트리펠은 발효 향과 도수, 맥아 균형에서 서로 다른 특징을 보입니다.",sources:["bjcp"]},
+  "pale-lager": {text:"1842년 플젠의 밝은 라거는 필스너 전통의 중요한 이정표입니다. 밝은 맥아, 홉, 차가운 발효와 저장이 어우러진 양식은 이후 다른 지역에서 발전했습니다.",sources:["czech","lager","bjcp"]},
+  "amber-lager": {text:"라거 계열에서도 맥아의 건조와 볶음에 따라 호박색부터 짙은 색까지 나타납니다. 바이에른의 저장 전통과 지역별 맥아 사용을 함께 살펴볼 수 있습니다.",sources:["lager","bjcp"]},
+  sour: {text:"람빅과 플랑드르 맥주 등은 미생물의 작용과 숙성이 만드는 산미를 비교하기 좋은 전통입니다. 람빅에서는 오래 보관한 홉을 쓰기도 하며, 홉의 쓴맛이 강하지 않은 경우가 많습니다.",sources:["bjcp","microbes"]},
+  "other-traditions": {text:"이 묶음에는 발효 효모와 숙성, 산미, 훈연 등 서로 다른 특징을 가진 지역 양조 전통이 들어갑니다. 개별 스타일의 발효 방식은 위의 설명과 함께 확인하세요.",sources:["bjcp"]}
 };

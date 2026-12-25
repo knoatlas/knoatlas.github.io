@@ -17,3 +17,12 @@ window.ATLAS = {
     czech: { name: "CzechTourism · Pilsner history", url: "https://www.visitczechia.com/en-us/news/2017/09/n-czech-beer-journey" }
   }
 };
+
+Object.assign(window.ATLAS.sources, {
+  hopsHistory: {name:"The Met · 중세 맥주와 홉", url:"https://www.metmuseum.org/perspectives/medieval-beers-oktoberfest"},
+  hopsScience: {name:"Oklahoma State University · 홉의 역할", url:"https://extension.okstate.edu/fact-sheets/from-seed-to-sip-a-small-batch-hop-experiment"},
+  yeast: {name:"BJCP · 효모와 발효", url:"https://www.bjcp.org/exam-certification/program/studying/beer-exam-study-guide/yeast-and-fermentation/"},
+  temp: {name:"NC State · 맥주의 발효 온도", url:"https://news.ncsu.edu/2015/12/science-of-beer-2015/"},
+  microbes: {name:"The Microbiology of Malting and Brewing", url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC3668669/"},
+  hopTrade: {name:"University of Toronto · 중세 맥주와 교역", url:"https://www.economics.utoronto.ca/munro5/FromWinetoBeerBelgium.pdf"}
+});

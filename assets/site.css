@@ -145,3 +145,18 @@ footer span{font-weight:750;color:var(--green)}
 .graph-fit svg{width:100%;height:auto;min-width:0}
 .graph-natural svg{width:auto;height:auto;min-width:0}
 @media(max-width:760px){.view-switch{flex-wrap:wrap}.section-heading{flex-wrap:wrap}.tree-mode.detail-open .detail-panel{top:70px;right:8px;bottom:8px}}
+
+.map-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.map-tools button{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:5px 10px;font-size:12px}
+.map-tools button:hover{background:var(--sage)}
+.map-scale{margin-left:auto;font:11px ui-monospace,monospace;color:var(--muted)}
+.map-view>svg.interactive-map{display:block;width:100%;height:auto;aspect-ratio:900/410;touch-action:none;cursor:grab;background:#e2ebeb}
+.interactive-map:active{cursor:grabbing}
+.interactive-map [data-region]{cursor:pointer}
+
+.style-context{border-top:1px solid var(--line);margin-top:14px;padding-top:3px}
+.style-context h4{font-size:16px;letter-spacing:-.035em;margin:16px 0 6px;color:var(--green)}
+.style-context strong{font-size:14px}
+.style-context p{font-size:13px;line-height:1.7;color:#4e5e53;margin:6px 0 9px}
+.context-sources{font-size:11px;line-height:1.6;color:var(--muted)}
+.context-sources a{text-decoration:underline;text-underline-offset:2px;color:var(--green)}
