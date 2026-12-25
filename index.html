@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="KnoAtlas는 지식의 분류와 관계를 탐색하는 아틀라스입니다. 첫 번째 주제인 맥주의 스타일과 제조 전통을 살펴보세요.">
+  <title>KnoAtlas · 맥주 아틀라스</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="data/atlas.js"></script>
+  <script defer src="data/beer.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#atlas" aria-label="KnoAtlas 홈"><img src="assets/mark.svg" width="34" height="34" alt=""><span>KnoAtlas<span class="brand-dot">.</span></span></a>
+      <nav aria-label="주요 메뉴">
+        <a href="#atlas" class="nav-active">아틀라스</a>
+        <a href="#explore">분류 탐색</a>
+        <a href="#guide">제조와 역사</a>
+        <a href="#references">출처</a>
+      </nav>
+      <span class="header-label"><span class="status-dot"></span> Knowledge Atlas</span>
+      <label id="subject-picker" hidden><span class="sr-only">주제 선택</span><select id="subject-select"></select></label>
+    </div>
+  </header>
+  <main>
+    <section class="hero" id="atlas">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> ATLAS / 001</div>
+        <h1 id="atlas-title">맥주 아틀라스</h1>
+        <p class="hero-description" id="atlas-description">한 잔의 맥주에서 시작하는 지식 지도. 발효 방식과 원료, 지역의 전통을 따라 다양한 맥주 스타일을 탐색하세요.</p>
+        <a class="primary-button" href="#explore">분류 탐색하기 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img id="hero-image" src="assets/beer-illustration.svg" alt="">
+        <span class="art-caption">FIG. 01 <i></i> THE BEER ATLAS</span>
+      </div>
+    </section>
+    <section class="explorer" id="explore" aria-labelledby="explore-title">
+      <div class="section-heading">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> EXPLORE</div><h2 id="explore-title">스타일 탐색</h2></div>
+        <div class="view-switch" aria-label="보기 방식">
+          <button type="button" data-view="tree" aria-pressed="true"><span aria-hidden="true">⑂</span> 트리</button>
+          <button type="button" data-view="cards" aria-pressed="false"><span aria-hidden="true">▦</span> 카드</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label class="search-box"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="search" type="search" placeholder="스타일, 원료, 풍미 검색" aria-label="스타일 검색"></label>
+        <label class="filter-label"><span class="sr-only">발효 계열</span><select id="family-filter"><option value="">모든 발효 계열</option></select></label>
+      </div>
+      <div class="explore-layout">
+        <div class="browser-panel">
+          <div class="panel-top"><span>분류 목록</span><span id="result-count" class="count" aria-live="polite"></span></div>
+          <div id="results"></div>
+        </div>
+        <aside id="detail" class="detail-panel" aria-label="선택한 스타일 상세"></aside>
+      </div>
+      <p class="note">트리는 탐색을 위한 편집 분류입니다. 일부 스타일은 여러 계열에 걸치며, 발효 방식과 원료는 상세 정보에서 확인할 수 있습니다.</p>
+    </section>
+    <section class="guide" id="guide">
+      <div class="eyebrow"><span class="eyebrow-line"></span> FIELD GUIDE</div>
+      <h2>제조와 역사</h2>
+      <div class="guide-grid">
+        <article class="guide-panel"><h3>제조 과정</h3><div id="process-guide"></div></article>
+        <article class="guide-panel"><h3>역사 속 이정표</h3><div id="history-guide"></div></article>
+      </div>
+    </section>
+    <section class="references" id="references">
+      <div class="eyebrow"><span class="eyebrow-line"></span> REFERENCES</div>
+      <h2>자료와 출처</h2>
+      <p>스타일 정보는 양조 지침과 연구기관 자료를 바탕으로 정리했습니다. 지침별 분류와 실제 제품의 특성은 달라질 수 있습니다.</p>
+      <div id="source-list" class="source-list"></div>
+    </section>
+  </main>
+  <footer><span>KnoAtlas.</span><small>Mapping knowledge across disciplines.</small></footer>
+</body>
+</html>

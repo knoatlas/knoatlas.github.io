@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 330" fill="none">
+<defs>
+ <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#9da98b" stroke-opacity=".28" stroke-width="1"/></pattern>
+ <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V6" stroke="#81501d" stroke-opacity=".3" stroke-width="1"/></pattern>
+ <linearGradient id="beer" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7ce63"/><stop offset=".55" stop-color="#dd9225"/><stop offset="1" stop-color="#b96419"/></linearGradient>
+ <clipPath id="glass"><path d="M183 83 Q235 72 287 83 L273 252 Q235 266 197 252Z"/></clipPath>
+</defs>
+<path d="M26 23H444V292H26Z" fill="url(#grid)" opacity=".75"/>
+<g stroke="#6b826b" stroke-width="1" opacity=".65"><circle cx="235" cy="158" r="120"/><circle cx="235" cy="158" r="105" stroke-dasharray="3 5"/><path d="M75 158H395M235 22V294" stroke-dasharray="3 5"/><ellipse cx="235" cy="262" rx="94" ry="18"/></g>
+<ellipse cx="235" cy="262" rx="72" ry="10" fill="#788264" opacity=".22"/>
+<g clip-path="url(#glass)">
+ <path d="M178 82H292V268H178Z" fill="url(#beer)"/>
+ <path d="M178 107H292V268H178Z" fill="url(#hatch)" opacity=".45"/>
+ <path d="M185 105 201 259 211 260 196 104Z" fill="#ffe19a" opacity=".6"/>
+ <path d="M278 104 265 258 276 255 290 100Z" fill="#9c4c13" opacity=".35"/>
+ <g fill="#ffe6a0" stroke="#a55d20" stroke-width=".8" opacity=".9">
+  <circle cx="219" cy="223" r="3"/><circle cx="226" cy="204" r="2"/><circle cx="220" cy="183" r="2.6"/><circle cx="231" cy="161" r="2"/><circle cx="225" cy="140" r="2.5"/><circle cx="250" cy="233" r="2"/><circle cx="254" cy="208" r="3"/><circle cx="248" cy="187" r="2"/><circle cx="257" cy="166" r="2.5"/><circle cx="247" cy="145" r="1.7"/><circle cx="239" cy="218" r="1.4"/><circle cx="207" cy="152" r="1.7"/>
+ </g>
+ <path d="M178 80 Q185 68 199 73 Q209 61 224 70 Q239 60 252 68 Q268 62 279 74 Q290 73 292 88 L289 109 Q280 115 271 109 Q261 116 249 109 Q239 117 229 111 Q215 117 205 108 Q192 114 181 105Z" fill="#fff2ce" stroke="#73532a" stroke-width="1.6"/>
+ <g fill="none" stroke="#b69a62" stroke-width="1"><path d="M190 91q7-6 14-1m7-7q7-5 13 0m6 12q9-6 17-1m5-14q8-5 15 0m3 14q8-5 15 0"/><circle cx="209" cy="101" r="2"/><circle cx="251" cy="101" r="2"/></g>
+</g>
+<path d="M183 83 Q235 72 287 83 L273 252 Q235 266 197 252Z" stroke="#61451f" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M197 246q38 13 76 0M188 88l14 154" stroke="#fff2c5" stroke-width="2" opacity=".8"/>
+<g stroke="#526d55" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M101 207q10-27 37-51m-24 31q-17-2-20-16 14-1 23 10m7-10q-2-17 9-26 7 13-4 22m-24 34q-15-2-20-13 14-2 23 8m19-22q15-9 24-5-6 11-22 12"/>
+ <path d="M132 149q-9 3-11 12 3 15 14 22 12-10 16-23-5-10-19-11Z" fill="#d5dfb3"/>
+ <path d="m125 156 13 10 10-10m-25 9 13 10 12-11m-15-13 5 15-3 17m-9-24 11 5 8-5"/>
+ <path d="M346 202q-8-23-24-38m17 24q16-5 22-16-15-1-25 11m-5-9q-1-16-11-24-6 12 7 20"/>
+ <path d="M315 147q-10 4-12 14 5 13 16 20 12-10 15-23-7-10-19-11Z" fill="#d5dfb3"/>
+ <path d="m306 155 14 10 12-10m-27 9 14 10 13-11m-17-14 5 16-1 16"/>
+</g>
+<g stroke="#75836b" stroke-width="1" fill="#52674e" font-family="monospace" font-size="9">
+ <path d="M69 111h57l31 20" fill="none"/><text x="69" y="105" stroke="none">HOPS</text>
+ <path d="M299 104l32-25h58" fill="none"/><text x="353" y="72" stroke="none">FOAM</text>
+ <path d="M289 222l30 22h72" fill="none"/><text x="347" y="238" stroke="none">MALT</text>
+</g>
+<g fill="#718168"><circle cx="157" cy="131" r="2.5"/><circle cx="299" cy="104" r="2.5"/><circle cx="289" cy="222" r="2.5"/></g>
+</svg>
