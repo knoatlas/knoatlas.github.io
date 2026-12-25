@@ -369,12 +369,12 @@ window.ATLAS_DATA.beer.guide = {
     {title:"숙성과 탄산",text:"발효 후에는 효모 침전, 향미 변화, 탄산 조절을 위해 숙성합니다. 라거는 저온 저장 전통과 밀접하지만 에일 발효 후 차갑게 숙성하는 쾰시와 알트비어도 있습니다.",source:"bjcp"}
   ],
   history: [
-    {title:"메소포타미아의 곡물 음료",date:"기원전 3천년기",text:"설형문자 기록에는 곡물 음료 생산과 원료 공급이 등장합니다. 양조는 식생활과 배급, 사회적 모임에 연결됐습니다. 기록만으로 당시 음료의 맛이나 현대 맥주와 같은 제조법을 확정하기는 어렵습니다.",source:"ancient"},
-    {title:"홉이 널리 쓰이기까지",date:"중세 유럽",text:"홉을 이용한 맥주에 관한 기록은 중세에 나타납니다. 그 이전과 이후에도 지역별 식물 재료가 사용됐습니다. 홉은 쓴맛과 향을 주고 저장성에도 기여해 도시 양조와 장거리 교역에 유용했습니다. 홉 사용의 확산은 지역의 생산·과세 제도와 함께 진행됐습니다.",source:"hopsHistory"},
-    {title:"바이에른의 차가운 양조",date:"근세 유럽",text:"서늘한 계절과 지하 저장 공간은 낮은 온도의 발효와 저장을 가능하게 했습니다. 저온에 적응한 효모와 양조 관행이 결합해 라거 전통이 발전했습니다. 현대 라거 효모의 형성 시기와 장소에는 여러 가설이 있습니다.",source:"lager"},
-    {title:"필스너의 등장",date:"1842년",text:"플젠에서 밝은 라거가 양조됐습니다. 지역의 물과 홉, 밝은 맥아 처리, 저온 양조가 결합한 양식은 이후 여러 지역의 밝은 라거에 영향을 주었습니다.",source:"czech"},
-    {title:"효모 과학과 냉각 기술",date:"19세기",text:"기계식 냉각은 계절에 덜 의존하는 저온 양조를 가능하게 했습니다. 순수 효모 배양과 미생물 관리는 발효의 일관성을 높였습니다. 바닥 발효와 저온 저장 관행은 이런 산업 기술보다 앞서 존재했습니다.",source:"microbes"},
-    {title:"홉 풍미의 다양화",date:"현대 크래프트 양조",text:"다양한 홉 품종과 첨가 시점을 활용하면서 페일 에일과 IPA의 풍미가 세분화됐습니다. 홉 중심 스타일에서도 색, 도수, 탁도, 발효 향이 서로 달라질 수 있습니다.",source:"ba"}
+    {id:"ancient-grain",title:"메소포타미아의 곡물 음료",date:"기원전 3천년기",text:"설형문자 기록에는 곡물 음료 생산과 원료 공급이 등장합니다. 양조는 식생활과 배급, 사회적 모임에 연결됐습니다. 기록만으로 당시 음료의 맛이나 현대 맥주와 같은 제조법을 확정하기는 어렵습니다.",source:"ancient"},
+    {id:"hops-europe",title:"홉이 널리 쓰이기까지",date:"중세 유럽",text:"홉을 이용한 맥주에 관한 기록은 중세에 나타납니다. 그 이전과 이후에도 지역별 식물 재료가 사용됐습니다. 홉은 쓴맛과 향을 주고 저장성에도 기여해 도시 양조와 장거리 교역에 유용했습니다. 홉 사용의 확산은 지역의 생산·과세 제도와 함께 진행됐습니다.",source:"hopsHistory"},
+    {id:"bavarian-lager",title:"바이에른의 차가운 양조",date:"근세 유럽",text:"서늘한 계절과 지하 저장 공간은 낮은 온도의 발효와 저장을 가능하게 했습니다. 저온에 적응한 효모와 양조 관행이 결합해 라거 전통이 발전했습니다. 현대 라거 효모의 형성 시기와 장소에는 여러 가설이 있습니다.",source:"lager"},
+    {id:"pilsner-1842",title:"필스너의 등장",date:"1842년",text:"플젠에서 밝은 라거가 양조됐습니다. 지역의 물과 홉, 밝은 맥아 처리, 저온 양조가 결합한 양식은 이후 여러 지역의 밝은 라거에 영향을 주었습니다.",source:"czech"},
+    {id:"yeast-industry",title:"효모 과학과 냉각 기술",date:"19세기",text:"기계식 냉각은 계절에 덜 의존하는 저온 양조를 가능하게 했습니다. 순수 효모 배양과 미생물 관리는 발효의 일관성을 높였습니다. 바닥 발효와 저온 저장 관행은 이런 산업 기술보다 앞서 존재했습니다.",source:"microbes"},
+    {id:"craft-hops",title:"홉 풍미의 다양화",date:"현대 크래프트 양조",text:"다양한 홉 품종과 첨가 시점을 활용하면서 페일 에일과 IPA의 풍미가 세분화됐습니다. 홉 중심 스타일에서도 색, 도수, 탁도, 발효 향이 서로 달라질 수 있습니다.",source:"ba"}
   ]
 };
 
@@ -389,3 +389,13 @@ window.ATLAS_DATA.beer.context.groups = {
   sour: {text:"람빅과 플랑드르 맥주 등은 미생물의 작용과 숙성이 만드는 산미를 비교하기 좋은 전통입니다. 람빅에서는 오래 보관한 홉을 쓰기도 하며, 홉의 쓴맛이 강하지 않은 경우가 많습니다.",sources:["bjcp","microbes"]},
   "other-traditions": {text:"이 묶음에는 발효 효모와 숙성, 산미, 훈연 등 서로 다른 특징을 가진 지역 양조 전통이 들어갑니다. 개별 스타일의 발효 방식은 위의 설명과 함께 확인하세요.",sources:["bjcp"]}
 };
+
+// Links describe historical context, not proof of direct descent.
+window.ATLAS_DATA.beer.historyRelations = [
+  {id:"ancient-grain", all:true, relation:"곡물 발효의 역사적 배경"},
+  {id:"hops-europe", all:true, relation:"홉 사용의 역사"},
+  {id:"bavarian-lager", families:["lager"], styles:["kolsch","altbier"], relation:"저온 양조와 저장"},
+  {id:"pilsner-1842", groups:["pale-lager"], relation:"밝은 라거의 발달"},
+  {id:"yeast-industry", all:true, relation:"발효 기술의 발전"},
+  {id:"craft-hops", groups:["pale-ale","ipa"], relation:"현대 홉 풍미의 다양화"}
+];
