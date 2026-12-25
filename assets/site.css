@@ -117,3 +117,19 @@ footer span{font-weight:750;color:var(--green)}
 #subject-picker select{border:1px solid var(--line);border-radius:8px;padding:5px;background:var(--surface);color:var(--ink)}
 [hidden]{display:none!important}
 @media(max-width:760px){.guide{margin-top:28px}.guide-grid{grid-template-columns:1fr}.header-inner{gap:12px}nav{gap:9px}.guide-panel{padding:17px}}
+
+/* Connected node explorer */
+.graph-scroll{overflow:auto;max-height:570px;min-height:285px;background-color:#f8f8ef;background-image:radial-gradient(#cdd5c4 1px,transparent 1px);background-size:17px 17px}
+.graph-scroll svg{display:block;min-width:100%}
+.graph-edge{fill:none;stroke:#99a993;stroke-width:1.6}
+.graph-node{cursor:pointer;outline:none}
+.graph-node text{pointer-events:none}
+.graph-node:hover rect,.graph-node:focus-visible rect{stroke:#214c3e;stroke-width:2.5}
+.graph-node.is-selected rect{stroke-width:2}
+.map-view>svg{display:block;width:100%;height:auto}
+.map-view [data-region]{cursor:pointer}
+.map-caption{font-size:12px;color:var(--muted);padding:10px 14px 0}
+.region-buttons{display:flex;flex-wrap:wrap;gap:5px;padding:10px 14px}
+.region-buttons button{border:1px solid var(--line);border-radius:18px;background:var(--surface);font-size:12px;padding:4px 9px}
+.region-buttons button[aria-pressed=true]{background:var(--green);color:white}
+@media(max-width:760px){.view-switch button{padding:6px 9px}.graph-scroll{max-height:430px}}

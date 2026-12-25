@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="assets/site.css">
   <script defer src="data/atlas.js"></script>
   <script defer src="data/beer.js"></script>
+  <script defer src="assets/world.js"></script>
+  <script defer src="assets/explorer.js"></script>
   <script defer src="assets/app.js"></script>
 </head>
 <body>
@@ -50,6 +52,7 @@
         <div><div class="eyebrow"><span class="eyebrow-line"></span> EXPLORE</div><h2 id="explore-title">스타일 탐색</h2></div>
         <div class="view-switch" aria-label="보기 방식">
           <button type="button" data-view="tree" aria-pressed="true"><span aria-hidden="true">⑂</span> 트리</button>
+          <button type="button" data-view="map" aria-pressed="false"><span aria-hidden="true">◎</span> 지도</button>
           <button type="button" data-view="cards" aria-pressed="false"><span aria-hidden="true">▦</span> 카드</button>
         </div>
       </div>
@@ -64,7 +67,7 @@
         </div>
         <aside id="detail" class="detail-panel" aria-label="선택한 스타일 상세"></aside>
       </div>
-      <p class="note">트리는 탐색을 위한 편집 분류입니다. 일부 스타일은 여러 계열에 걸치며, 발효 방식과 원료는 상세 정보에서 확인할 수 있습니다.</p>
+      <p class="note">트리의 박스를 선택해 스타일을 탐색하세요. 트리는 탐색을 위한 편집 분류입니다. 일부 스타일은 여러 계열에 걸치며, 발효 방식과 원료는 상세 정보에서 확인할 수 있습니다.</p>
     </section>
     <section class="guide" id="guide">
       <div class="eyebrow"><span class="eyebrow-line"></span> FIELD GUIDE</div>

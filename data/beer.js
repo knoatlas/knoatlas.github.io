@@ -120,3 +120,203 @@ window.ATLAS_DATA.beer.ingredientTags = {
   "lambic":["밀","보리맥아"], "gueuze":["밀","보리맥아"],
   "kriek":["밀","체리"], "rauchbier":["훈연 맥아","보리맥아"]
 };
+
+// BJCP 2021 references. Some commercial variants map to a broader guideline.
+window.ATLAS_DATA.beer.bjcpReferences = {
+  "american-pale-ale": {
+    "code": "18B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/18/18b-american-pale-ale"
+  },
+  "bitter": {
+    "code": "11B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/11/11b-best-bitter"
+  },
+  "english-ipa": {
+    "code": "12C",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/12/12c-english-ipa"
+  },
+  "american-ipa": {
+    "code": "21A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/21/21a-american-ipa"
+  },
+  "hazy-ipa": {
+    "code": "21C",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/21/21c-hazy-ipa"
+  },
+  "double-ipa": {
+    "code": "22A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/22/22a-double-ipa"
+  },
+  "west-coast-ipa": {
+    "code": "21A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/21/21a-american-ipa"
+  },
+  "black-ipa": {
+    "code": "21B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/21/21b-specialty-ipa"
+  },
+  "belgian-ipa": {
+    "code": "21B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/21/21b-specialty-ipa"
+  },
+  "porter": {
+    "code": "13C",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/13/13c-english-porter"
+  },
+  "dry-stout": {
+    "code": "15B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/15/15b-irish-stout"
+  },
+  "sweet-stout": {
+    "code": "16A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/16/16a-sweet-stout"
+  },
+  "oatmeal-stout": {
+    "code": "16B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/16/16b-oatmeal-stout"
+  },
+  "imperial-stout": {
+    "code": "20C",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/20/20c-imperial-stout"
+  },
+  "weissbier": {
+    "code": "10A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/10/10a-weissbier"
+  },
+  "dunkles-weissbier": {
+    "code": "10B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/10/10b-dunkles-weissbier"
+  },
+  "weizenbock": {
+    "code": "10C",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/10/10c-weizenbock"
+  },
+  "witbier": {
+    "code": "24A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/24/24a-witbier"
+  },
+  "american-wheat": {
+    "code": "1D",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/1/1d-american-wheat-beer"
+  },
+  "saison": {
+    "code": "25B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/25/25b-saison"
+  },
+  "dubbel": {
+    "code": "26B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/26/26b-belgian-dubbel"
+  },
+  "tripel": {
+    "code": "26C",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/26/26c-belgian-tripel"
+  },
+  "belgian-dark-strong": {
+    "code": "26D",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/26/26d-belgian-dark-strong-ale"
+  },
+  "biere-de-garde": {
+    "code": "24C",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/24/24c-biere-de-garde"
+  },
+  "czech-pale-lager": {
+    "code": "3A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/3/3a-czech-pale-lager"
+  },
+  "czech-premium-lager": {
+    "code": "3B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/3/3b-czech-premium-pale-lager"
+  },
+  "german-pils": {
+    "code": "5D",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/5/5d-german-pils"
+  },
+  "helles": {
+    "code": "4A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/4/4a-munich-helles"
+  },
+  "american-lager": {
+    "code": "1B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/1/1b-american-lager"
+  },
+  "light-lager": {
+    "code": "1A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/1/1a-american-light-lager"
+  },
+  "international-lager": {
+    "code": "2A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/2/2a-international-pale-lager"
+  },
+  "vienna-lager": {
+    "code": "7A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/7/7a-vienna-lager"
+  },
+  "marzen": {
+    "code": "6A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/6/6a-marzen"
+  },
+  "festbier": {
+    "code": "4B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/4/4b-festbier"
+  },
+  "dunkel": {
+    "code": "8A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/8/8a-munich-dunkel"
+  },
+  "schwarzbier": {
+    "code": "8B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/8/8b-schwarzbier"
+  },
+  "doppelbock": {
+    "code": "9A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/9/9a-doppelbock"
+  },
+  "baltic-porter": {
+    "code": "9C",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/9/9c-baltic-porter"
+  },
+  "lambic": {
+    "code": "23D",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/23/23d-lambic"
+  },
+  "gueuze": {
+    "code": "23E",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/23/23e-gueuze"
+  },
+  "kriek": {
+    "code": "23F",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/23/23f-fruit-lambic"
+  },
+  "flanders-red": {
+    "code": "23B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/23/23b-flanders-red-ale"
+  },
+  "oud-bruin": {
+    "code": "23C",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/23/23c-oud-bruin"
+  },
+  "kolsch": {
+    "code": "5B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/5/5b-kolsch"
+  },
+  "altbier": {
+    "code": "7B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/7/7b-altbier"
+  },
+  "california-common": {
+    "code": "19B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/19/19b-california-common"
+  },
+  "gose": {
+    "code": "23G",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/23/23g-gose"
+  },
+  "berliner-weisse": {
+    "code": "23A",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/23/23a-berliner-weisse"
+  },
+  "rauchbier": {
+    "code": "6B",
+    "url": "https://styles.bjcp.org/bjcp-2021-beer/6/6b-rauchbier"
+  }
+};

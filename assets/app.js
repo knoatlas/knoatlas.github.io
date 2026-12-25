@@ -35,6 +35,7 @@
   };
   let selected = styleById[routeId()]?.id || styles[0].id;
   let view = "tree";
+  let selectedRegion = "";
   const openKeys = new Set(["family:" + styleById[selected].family, "group:" + styleById[selected].group.id + ":" + styleById[selected].family]);
   $("atlas-title").textContent = subject.title;
   $("atlas-description").textContent = subject.description;
@@ -62,6 +63,8 @@
     return '<details class="' + cls + '" data-key="' + esc(key) + '"' + (openKeys.has(key) ? ' open' : '') + '><summary>' + icon + label + '</summary>' + contents + '</details>';
   }
   function renderResults() {
+    const previousScroll = results.querySelector(".graph-scroll");
+    const scrollX = previousScroll?.scrollLeft || 0, scrollY = previousScroll?.scrollTop || 0;
     const list = visibleStyles();
     $("result-count").textContent = list.length + " styles";
     if (!list.length) {
@@ -75,24 +78,10 @@
       ).join("") + '</div>';
       return;
     }
-    results.innerHTML = data.families.map(f => {
-      const members = list.filter(s => s.family === f.id);
-      if (!members.length) return "";
-      const groups = data.groups.map(g => {
-        const membersOfGroup = members.filter(s => s.group.id === g.id);
-        if (!membersOfGroup.length) return "";
-        const key = "group:" + g.id + ":" + f.id;
-        return details(key, '<span>' + esc(g.name) + '</span><small class="group-count">' + membersOfGroup.length + '</small>',
-          '<div class="group-rows">' + membersOfGroup.map(row).join("") + '</div>', "style-group");
-      }).join("");
-      const icon = '<span class="family-icon" style="--family-bg:' + f.bg + ';--family-ink:' + f.ink + '">' + esc(f.symbol) + '</span>';
-      return details("family:" + f.id, '<span class="family-title">' + esc(f.label) + '<small>' + esc(f.en) + ' · ' + members.length + '</small></span>',
-        '<div class="tree-children">' + groups + '</div>', "family-group", icon);
-    }).join("");
-    results.querySelectorAll("details").forEach(el => el.addEventListener("toggle", () => {
-      if (!el.isConnected) return;
-      if (el.open) openKeys.add(el.dataset.key); else openKeys.delete(el.dataset.key);
-    }));
+    results.replaceChildren(view === "map"
+      ? AtlasViews.map(list, selected, selectedRegion)
+      : AtlasViews.graph(list, data.families, data.groups, selected, openKeys, Boolean(search.value.trim() || filter.value)));
+
   }
   function renderDetail() {
     if (!visibleStyles().length) {
@@ -100,6 +89,7 @@
       return;
     }
     const s = styleById[selected], f = familyById[s.family];
+    const reference = data.bjcpReferences?.[s.id];
     detail.innerHTML = '<div class="detail-visual" style="--detail-bg:' + f.bg + '"><span class="visual-label">STYLE / ' +
       String(styles.indexOf(s) + 1).padStart(3,"0") + '</span>' + glass(s.family === "lager" ? "#d6a44b" : s.group.id === "dark-ale" ? "#755039" : "#d59735") +
       '</div><div class="detail-body"><span class="pill">' + esc(f.label) + '</span><span class="pill">' + esc(s.group.name) +
@@ -108,13 +98,15 @@
       '<div><dt>전통 지역</dt><dd>' + esc(s.region) + '</dd></div><div><dt>풍미 경향</dt><dd>' + esc(s.flavor) +
       '</dd></div><div><dt>스타일 계열</dt><dd>' + esc(s.group.name) + '</dd></div>' +
       (s.ingredients.length ? '<div><dt>주요 원료</dt><dd>' + esc(s.ingredients.join(", ")) + '</dd></div>' : '') + '</dl>' +
+      '<div class="detail-tags">' + s.flavor.split(",").map(t => '<span class="pill">' + esc(t.trim()) + '</span>').join("") + '</div>' +
       '<p class="detail-description">' + esc(s.group.note) + '</p>' +
-      '<a class="detail-source" href="https://styles.bjcp.org/bjcp-2021-beer" target="_blank" rel="noopener noreferrer">BJCP 스타일 지침 보기 ↗</a></div>';
+      '<a class="detail-source" href="' + esc(reference?.url || "https://styles.bjcp.org/bjcp-2021-beer") + '" target="_blank" rel="noopener noreferrer">BJCP 2021 ' + esc(reference?.code || "전체 지침") + ' ↗</a></div>';
   }
   function selectStyle(id, updateRoute = true) {
     if (!styleById[id]) return;
     selected = id;
     results.querySelectorAll("[data-style]").forEach(el => el.setAttribute("aria-pressed", String(el.dataset.style === id)));
+    if (view === "tree") renderResults();
     renderDetail();
     if (updateRoute) history.replaceState(null, "", "#style/" + encodeURIComponent(id));
   }
@@ -127,15 +119,35 @@
     renderResults(); renderDetail();
   }
   results.addEventListener("click", e => {
+    const toggle = e.target.closest("[data-toggle]");
+    if (toggle) {
+      const key = toggle.dataset.toggle;
+      if (key !== "root") {
+        openKeys.has(key) ? openKeys.delete(key) : openKeys.add(key);
+        renderResults();
+      }
+      return;
+    }
+    const region = e.target.closest("[data-region]");
+    if (region) {
+      selectedRegion = selectedRegion === region.dataset.region ? "" : region.dataset.region;
+      renderResults(); return;
+    }
     const button = e.target.closest("[data-style]");
     if (!button) return;
     selectStyle(button.dataset.style);
     if (matchMedia("(max-width:760px)").matches) detail.scrollIntoView({behavior:"smooth",block:"start"});
   });
-  search.addEventListener("input", refresh);
-  filter.addEventListener("change", refresh);
+  results.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest("svg [role=button]")) {
+      e.preventDefault(); e.target.closest("[role=button]").dispatchEvent(new MouseEvent("click", {bubbles:true}));
+    }
+  });
+  search.addEventListener("input", () => { selectedRegion = ""; refresh(); });
+  filter.addEventListener("change", () => { selectedRegion = ""; refresh(); });
   document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => {
     view = button.dataset.view;
+    selectedRegion = "";
     document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
     renderResults();
   }));
