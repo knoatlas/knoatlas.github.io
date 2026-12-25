@@ -9,59 +9,64 @@ window.AtlasViews = (() => {
   };
   const escape = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function graph(styles, families, groups, selected, openKeys, searching) {
-    const root = { id: "root", label: "맥주", color: "#e6ba69", children: [] };
-    styles.forEach(s => {
-      let f = root.children.find(n => n.id === "family:" + s.family);
-      if (!f) {
-        const info = families.find(x => x.id === s.family);
-        f = {id:"family:" + s.family, label:info.label, sub:info.en, color:info.bg, children:[]};
-        root.children.push(f);
-      }
-      const key = "group:" + s.group.id + ":" + s.family;
-      let g = f.children.find(n => n.id === key);
-      if (!g) {
-        g = {id:key, label:s.group.name, sub:"스타일 묶음", color:f.color, children:[]};
-        f.children.push(g);
-      }
-      g.children.push({id:s.id, label:s.name, sub:s.flavor, color:f.color, style:true, children:[]});
+    // Each group occupies a column. Lines run from the root down through
+    // families and groups, then along a branch beside the style boxes.
+    const columns = [], familySpans = [];
+    families.forEach(f => {
+      const members = styles.filter(s => s.family === f.id);
+      if (!members.length) return;
+      const start = columns.length;
+      groups.forEach(g => {
+        const items = members.filter(s => s.group.id === g.id);
+        if (items.length) columns.push({family:f, group:g, items});
+      });
+      familySpans.push({family:f, start, end:columns.length-1});
     });
-    const nodes = [], edges = [];
-    let row = 0, depth = 0;
-    function layout(n, level, parent) {
-      depth = Math.max(depth, level);
-      n.x = 14 + level * 192;
-      const expanded = n.id === "root" || searching || openKeys.has(n.id);
-      const kids = expanded ? n.children : [];
-      kids.forEach(child => layout(child, level + 1, n));
-      n.y = kids.length ? (kids[0].y + kids[kids.length - 1].y) / 2 : 15 + row++ * 65;
-      nodes.push(n);
-      if (parent) edges.push([parent, n]);
+    const pitch=174, box=156, margin=16, width=Math.max(220,columns.length*pitch+margin*2);
+    const height=260+Math.max(0,...columns.map(c=>c.items.length))*51;
+    const svg=svgEl("svg",{viewBox:"0 0 "+width+" "+height,width,height,role:"group","aria-label":"위에서 아래로 연결된 맥주 분류 트리"});
+    const edges=svgEl("g"), nodes=svgEl("g");svg.append(edges,nodes);
+    function line(d){edges.append(svgEl("path",{d,class:"graph-edge"}));}
+    function node(x,y,w,h,label,sub,color,id,style=false){
+      const active=style && id===selected;
+      const attrs={transform:"translate("+x+" "+y+")",class:"graph-node"+(active?" is-selected":""),tabindex:0,role:"button","aria-label":label};
+      if(style){attrs["data-style"]=id;attrs["aria-pressed"]=String(active);}
+      else {attrs["data-group"]=id;}
+      const g=svgEl("g",attrs);
+      g.append(svgEl("rect",{width:w,height:h,rx:8,fill:active?"#214c3e":color,stroke:active?"#214c3e":"#a8b5a3"}));
+      const fg=active?"#fffdf7":"#20382f";
+      const shorten=(v,n)=>v.length>n?v.slice(0,n-1)+"…":v;
+      g.append(svgEl("text",{x:9,y:19,fill:fg,"font-size":13,"font-weight":700},shorten(label,19)));
+      g.append(svgEl("text",{x:9,y:34,fill:active?"#dce9d9":"#506153","font-size":10},shorten(sub,23)));
+      nodes.append(g);
     }
-    layout(root, 0, null);
-    const width = 14 + depth * 192 + 174, height = Math.max(220, row * 65 + 15);
-    const svg = svgEl("svg", {viewBox:"0 0 " + width + " " + height, width, height, role:"group", "aria-label":"맥주 분류 연결 트리"});
-    edges.forEach(([a,b]) => {
-      const x = a.x + 174, y = a.y + 23, xx = b.x, yy = b.y + 23, mid = (x + xx) / 2;
-      svg.append(svgEl("path", {d:"M "+x+" "+y+" C "+mid+" "+y+" "+mid+" "+yy+" "+xx+" "+yy, class:"graph-edge"}));
+    const center=i=>margin+i*pitch+box/2;
+    const rootX=width/2, rootY=14, familyY=87, groupY=160, styleY=225;
+    node(rootX-78,rootY,156,46,"맥주","Beer","#e6ba69","root");
+    familySpans.forEach(span=>{
+      const fx=(center(span.start)+center(span.end))/2;
+      line("M "+rootX+" 60 V 73 H "+fx+" V "+familyY);
+      node(fx-78,familyY,156,46,span.family.label,span.family.en,span.family.bg,"family:"+span.family.id);
+      for(let i=span.start;i<=span.end;i++){
+        const c=columns[i], cx=center(i), x=margin+i*pitch;
+        line("M "+fx+" "+(familyY+46)+" V 143 H "+cx+" V "+groupY);
+        node(x,groupY,box,46,c.group.name,c.items.length+" styles",c.family.bg,"group:"+c.group.id+":"+c.family.id);
+        const bus=x-6;
+        line("M "+cx+" "+(groupY+46)+" V 215 H "+bus+" V "+(styleY+(c.items.length-1)*51+20));
+        c.items.forEach((s,j)=>{
+          const y=styleY+j*51;
+          line("M "+bus+" "+(y+20)+" H "+x);
+          node(x,y,box,41,s.name,s.flavor,c.family.bg,s.id,true);
+        });
+      }
     });
-    nodes.forEach(n => {
-      const active = n.style && n.id === selected;
-      const key = n.style ? "data-style" : "data-toggle";
-      const attrs = {transform:"translate("+n.x+" "+n.y+")", class:"graph-node"+(active?" is-selected":""), tabindex:0, role:"button", "aria-label":n.label};
-      attrs[key] = n.id;
-      if (!n.style) attrs["aria-expanded"] = String(n.id === "root" || searching || openKeys.has(n.id));
-      if (n.style) attrs["aria-pressed"] = String(active);
-      const g = svgEl("g",attrs);
-      g.append(svgEl("rect",{width:174,height:46,rx:9,fill:active?"#214c3e":n.color,stroke:active?"#214c3e":"#a8b5a3"}));
-      const textColor = active ? "#fffdf7" : "#20382f";
-      const label = n.label.length > 17 ? n.label.slice(0,16)+"…" : n.label;
-      g.append(svgEl("text",{x:10,y:19,fill:textColor,"font-size":13,"font-weight":700},label));
-      const sub = n.style ? n.sub : n.children.length+"개 · "+(n.id==="root" || searching || openKeys.has(n.id)?"펼침":"펼치기 +");
-      g.append(svgEl("text",{x:10,y:35,fill:active?"#dce9d9":"#506153","font-size":10.5},sub.length>23?sub.slice(0,22)+"…":sub));
-      svg.append(g);
-    });
-    const scroll = document.createElement("div"); scroll.className="graph-scroll"; scroll.append(svg);
-    return scroll;
+    const outer=document.createElement("div");outer.className="graph-view";
+    const bar=document.createElement("div");bar.className="graph-tools";
+    const hint=document.createElement("span");hint.textContent="위에서 아래로 탐색 · 스타일 선택";
+    const size=document.createElement("button");size.type="button";size.textContent="원래 크기";size.setAttribute("aria-pressed","false");
+    const scroll=document.createElement("div");scroll.className="graph-scroll graph-fit";scroll.append(svg);
+    size.onclick=()=>{const natural=scroll.classList.toggle("graph-natural");size.textContent=natural?"화면에 맞추기":"원래 크기";size.setAttribute("aria-pressed",String(natural));};
+    bar.append(hint,size);outer.append(bar,scroll);return outer;
   }
   const locations = {
     "독일":[10,51],"체코":[15,49.8],"오스트리아":[14,47.5],"미국":[-100,39],

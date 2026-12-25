@@ -133,3 +133,15 @@ footer span{font-weight:750;color:var(--green)}
 .region-buttons button{border:1px solid var(--line);border-radius:18px;background:var(--surface);font-size:12px;padding:4px 9px}
 .region-buttons button[aria-pressed=true]{background:var(--green);color:white}
 @media(max-width:760px){.view-switch button{padding:6px 9px}.graph-scroll{max-height:430px}}
+
+/* The graphical tree uses the full width of the explorer. */
+.tree-mode .explore-layout{display:block}
+.tree-mode .detail-panel{display:none}
+.tree-mode.detail-open .detail-panel{display:block;position:fixed;top:80px;right:16px;bottom:16px;width:min(340px,calc(100vw - 32px));overflow:auto;z-index:8;box-shadow:0 12px 42px #20382f38}
+.drawer-close{display:block;width:100%;padding:8px 14px;text-align:right;border:0;border-bottom:1px solid var(--line);background:var(--surface);color:var(--green);font-size:13px}
+.graph-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.graph-tools button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 9px;font-size:12px}
+.graph-scroll.graph-fit{max-height:none;min-height:0;overflow:auto}
+.graph-fit svg{width:100%;height:auto;min-width:0}
+.graph-natural svg{width:auto;height:auto;min-width:0}
+@media(max-width:760px){.view-switch{flex-wrap:wrap}.section-heading{flex-wrap:wrap}.tree-mode.detail-open .detail-panel{top:70px;right:8px;bottom:8px}}
