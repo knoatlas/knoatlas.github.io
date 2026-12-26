@@ -18,6 +18,7 @@
   <script defer src="data/beer.js"></script>
   <script defer src="assets/world.js"></script>
   <script defer src="assets/explorer.js"></script>
+  <script defer src="assets/beer-insights.js"></script>
   <script defer src="assets/app.js"></script>
 </head>
 <body>
@@ -27,7 +28,9 @@
       <nav aria-label="주요 메뉴">
         <a href="#atlas" class="nav-active">아틀라스</a>
         <a href="#explore">분류 탐색</a>
-        <a href="#guide">제조와 역사</a>
+        <a href="#guide">제조·역사</a>
+        <a href="#relationships">풍미 관계</a>
+        <a href="#compare">비교</a>
         <a href="#references">출처</a>
       </nav>
       <span class="header-label"><span class="status-dot"></span> Knowledge Atlas</span>
@@ -63,20 +66,34 @@
       </div>
       <div class="explore-layout">
         <div class="browser-panel">
-          <div class="panel-top"><span>분류 목록</span><span id="result-count" class="count" aria-live="polite"></span></div>
+          <div class="panel-top"><span id="panel-label">분류 목록</span><span id="result-count" class="count" aria-live="polite"></span></div>
           <div id="results"></div>
         </div>
         <aside id="detail" class="detail-panel" aria-label="선택한 스타일 상세"></aside>
       </div>
-      <p class="note">트리의 박스를 선택해 스타일을 탐색하세요. 트리는 탐색을 위한 편집 분류입니다. 일부 스타일은 여러 계열에 걸치며, 발효 방식과 원료는 상세 정보에서 확인할 수 있습니다.</p>
+      <p class="note">트리의 박스나 지도에서 스타일과 지역을 선택하세요. 분류 트리는 탐색용이며 역사적 계보와 다릅니다. 발효 방식·역사 관계·수치는 상세 정보에서 확인할 수 있습니다.</p>
     </section>
     <section class="guide" id="guide">
       <div class="eyebrow"><span class="eyebrow-line"></span> FIELD GUIDE</div>
       <h2>제조와 역사</h2>
-      <div class="guide-grid">
-        <article class="guide-panel"><h3>제조 과정</h3><div id="process-guide"></div></article>
-        <article class="guide-panel"><h3>역사 속 이정표</h3><div id="history-guide"></div></article>
+      <div class="guide-grid expanded-guide">
+        <article class="guide-panel"><h3>원료에서 맥주까지</h3><p class="note">현대 양조의 대표 경로입니다. 전통에 따라 생략·변형될 수 있습니다.</p><div id="process-guide"></div></article>
+        <article class="guide-panel"><h3>역사 속 이정표</h3><p class="note">시간순 탐색 · 간격은 실제 연대 간격을 나타내지 않습니다.</p><div id="history-guide"></div></article>
       </div>
+    </section>
+    <section class="guide" id="relationships" aria-labelledby="relationships-title">
+      <div class="eyebrow"><span class="eyebrow-line"></span> CONNECTIONS</div>
+      <h2 id="relationships-title">원료 · 공정 · 풍미</h2>
+      <p class="note">관계를 선택하면 풍미가 형성되는 과정과 관련 스타일을 볼 수 있습니다. 정량적 풍미 점수는 아닙니다.</p>
+      <div class="guide-panel insight-panel" id="flavor-guide"></div>
+      <div class="guide-panel insight-panel"><h3>스타일의 발전과 연결</h3><p class="note">역사적 영향과 레시피·공정의 차이, 공통점은 별개입니다. 관련 스타일을 따라 관계를 확장하세요.</p><div id="style-relations-guide"></div></div>
+      <div class="guide-panel insight-panel"><h3>품질과 보관</h3><div id="quality-guide" class="quality-grid"></div></div>
+    </section>
+    <section class="guide" id="compare" aria-labelledby="compare-title">
+      <div class="eyebrow"><span class="eyebrow-line"></span> COMPARE</div>
+      <h2 id="compare-title">스타일 비교</h2>
+      <p class="note">BJCP 2021 스타일 범위와 제조사가 공개한 개별 제품 수치를 구별합니다.</p>
+      <div id="comparison-guide" class="guide-panel insight-panel"></div>
     </section>
     <section class="references" id="references">
       <div class="eyebrow"><span class="eyebrow-line"></span> REFERENCES</div>

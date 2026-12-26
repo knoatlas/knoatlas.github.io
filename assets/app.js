@@ -35,9 +35,10 @@
   };
   let selected = styleById[routeId()]?.id || styles[0].id;
   let view = "tree";
+  let treeExpanded = false;
   let selectedRegion = "";
   let groupSelection = null;
-  let drawerOpen = false;
+  let drawerOpen = Boolean(routeId() && styleById[routeId()]);
   const openKeys = new Set(["family:" + styleById[selected].family, "group:" + styleById[selected].group.id + ":" + styleById[selected].family]);
   $("atlas-title").textContent = subject.title;
   $("atlas-description").textContent = subject.description;
@@ -71,7 +72,8 @@
     document.body.classList.toggle("tree-mode", view === "tree");
     document.body.classList.toggle("detail-open", view === "tree" && drawerOpen);
     const list = visibleStyles();
-    $("result-count").textContent = list.length + " styles";
+    $("result-count").textContent = list.length + "개 스타일";
+    $("panel-label").textContent = ({tree:"분류 트리",directory:"분류 목록",map:"지역별 전통",cards:"스타일 카드"})[view];
     if (!list.length) {
       results.innerHTML = '<p class="empty">검색 결과가 없습니다. 검색어나 발효 계열을 바꿔 보세요.</p>';
       return;
@@ -105,21 +107,28 @@
       return;
     }
     results.replaceChildren(view === "map"
-      ? AtlasViews.map(list, selected, selectedRegion)
-      : AtlasViews.graph(list, data.families, data.groups, selected, openKeys, Boolean(search.value.trim() || filter.value)));
+      ? AtlasViews.map(list, selected, selectedRegion, data.regions)
+      : AtlasViews.graph(list, data.families, data.groups, selected, openKeys, Boolean(search.value.trim() || filter.value), treeExpanded));
     const graphScroll = results.querySelector(".graph-scroll");
     if (graphScroll) {
-      if (natural) {
+      if (natural || (natural === undefined && Number(graphScroll.querySelector("svg")?.getAttribute("width")) > graphScroll.clientWidth)) {
         graphScroll.classList.add("graph-natural");
-        const button = results.querySelector(".graph-tools button");
+        const button = results.querySelector("[data-graph-size]");
         if (button) { button.textContent = "화면에 맞추기"; button.setAttribute("aria-pressed", "true"); }
       }
       graphScroll.scrollLeft = scrollX; graphScroll.scrollTop = scrollY;
+      if (!previousScroll && graphScroll.classList.contains("graph-natural")) {
+        const selectedNode=graphScroll.querySelector('[data-style="'+selected+'"]') || graphScroll.querySelector('[data-group="root"]');
+        if(selectedNode) {
+          const spot=selectedNode.getBoundingClientRect(),viewport=graphScroll.getBoundingClientRect();
+          graphScroll.scrollLeft += spot.left-viewport.left-(viewport.width-spot.width)/2;
+        }
+      }
     }
   }
   function renderDetail() {
     if (groupSelection) {
-      const members = styles.filter(s => groupSelection === "root" ||
+      const members = visibleStyles().filter(s => groupSelection === "root" ||
         groupSelection === "family:" + s.family ||
         groupSelection === "group:" + s.group.id + ":" + s.family);
       const group = members[0];
@@ -128,7 +137,7 @@
       detail.innerHTML = '<div class="detail-body"><h3>' + esc(title) + '</h3><p class="detail-description">' +
         esc(groupSelection.startsWith("group:") ? group?.group.note : "이 묶음의 스타일을 선택해 상세 정보를 살펴보세요.") +
         '</p>' + members.map(s => '<button type="button" class="style-row" data-style="' + esc(s.id) + '">' + esc(s.name) + '</button>').join("") +
-        (members.length ? '<div class="style-timeline"><h4>관련 역사</h4>' + historyLinks(group, members) + '</div>' : '') + '</div>';
+        (members.length ? '<details class="history-styles"><summary>관련 역사</summary>' + historyLinks(group, members) + '</details>' : '') + '</div>';
       addDrawerClose();
       return;
     }
@@ -137,9 +146,8 @@
       return;
     }
     const s = styleById[selected], f = familyById[s.family];
-    const reference = data.bjcpReferences?.[s.id];
     detail.innerHTML = '<div class="detail-visual" style="--detail-bg:' + f.bg + '"><span class="visual-label">STYLE / ' +
-      String(styles.indexOf(s) + 1).padStart(3,"0") + '</span>' + glass(s.family === "lager" ? "#d6a44b" : s.group.id === "dark-ale" ? "#755039" : "#d59735") +
+      String(styles.indexOf(s) + 1).padStart(3,"0") + ' · 계열 삽화 (실제 색상 아님)' + '</span>' + glass(s.family === "lager" ? "#d6a44b" : s.group.id === "dark-ale" ? "#755039" : "#d59735") +
       '</div><div class="detail-body"><span class="pill">' + esc(f.label) + '</span><span class="pill">' + esc(s.group.name) +
       '</span><h3>' + esc(s.name) + '</h3><div class="english-name">' + esc(s.en) +
       '</div><p class="detail-description">' + esc(s.description) + '</p><dl class="detail-facts">' +
@@ -148,7 +156,8 @@
       (s.ingredients.length ? '<div><dt>주요 원료</dt><dd>' + esc(s.ingredients.join(", ")) + '</dd></div>' : '') + '</dl>' +
       '<div class="detail-tags">' + s.flavor.split(",").map(t => '<span class="pill">' + esc(t.trim()) + '</span>').join("") + '</div>' +
       '<p class="detail-description">' + esc(s.group.note) + '</p>' +
-      '<a class="detail-source" href="' + esc(reference?.url || "https://styles.bjcp.org/bjcp-2021-beer") + '" target="_blank" rel="noopener noreferrer">BJCP 2021 ' + esc(reference?.code || "전체 지침") + ' ↗</a></div>';
+      (window.BeerInsights && data.measurements ? BeerInsights.detail(data,s,styleById) : "") +
+      '<div class="detail-source">'+(window.BeerInsights ? BeerInsights.styleRef(data,s.id) : '')+'</div></div>';
     renderStyleContext(s);
     addDrawerClose();
   }
@@ -170,7 +179,7 @@
       const source = window.ATLAS.sources[event.source];
       const link = source ? '<a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">출처 ↗</a>' : '';
       return '<article class="style-event"><small>' + esc(event.date) + ' · ' + esc(relation.relation) +
-        '</small><h5>' + esc(event.title) + '</h5><p>' + esc(event.text) +
+        '</small><h5>' + esc(event.title) + '</h5><p>' + esc(event.text) + (event.note ? ' ' + esc(event.note) : '') +
         '</p><div class="context-sources">' + link + '</div></article>';
     }).join("");
   }
@@ -192,8 +201,7 @@
       esc(fermentation.text) + '</p>' +
       (override?.extra ? '<p>' + esc(override.extra) + '</p>' : '') +
       '<div class="context-sources">' + links([...fermentation.sources, ...(override?.sources || [])].filter((v,i,a)=>a.indexOf(v)===i)) + '</div>' +
-      '<h4>홉과 양조의 역사</h4><p>' + esc(context.hops.text) + '</p>' +
-      '<div class="context-sources">' + links(context.hops.sources) + '</div>';
+      '<details class="history-styles"><summary>홉과 양조의 공통 역사</summary><p>' + esc(context.hops.text) + '</p><div class="context-sources">' + links(context.hops.sources) + '</div></details>';
     const history = context.groups?.[s.group.id];
     if (history) {
       const block = document.createElement("div");
@@ -205,11 +213,10 @@
     if (events) {
       const timeline = document.createElement("div");
       timeline.className = "style-timeline";
-      timeline.innerHTML = '<h4>이 스타일과 연결된 역사</h4>' +
-        '<p class="timeline-note">관련 기술과 양조 전통의 역사입니다. 모든 사건이 이 스타일의 직접 기원을 뜻하지는 않습니다.</p>' + events;
+      timeline.innerHTML = '<details class="history-styles"><summary>이 스타일과 연결된 역사</summary><p class="timeline-note">관련 기술과 양조 전통의 역사입니다. 모든 사건이 이 스타일의 직접 기원을 뜻하지는 않습니다.</p>' + events + '</details>';
       section.append(timeline);
     }
-    body.insertBefore(section, body.querySelector(".detail-source"));
+    body.insertBefore(section, body.querySelector(".beer-insights-detail") || body.querySelector(".detail-source"));
   }
   function addDrawerClose() {
     if (view !== "tree") return;
@@ -221,6 +228,7 @@
   function selectStyle(id, updateRoute = true) {
     if (!styleById[id]) return;
     selected = id; groupSelection = null;
+    openKeys.add("family:" + styleById[id].family); openKeys.add("group:" + styleById[id].group.id + ":" + styleById[id].family);
     if (view === "tree") { drawerOpen = true; document.body.classList.add("detail-open"); }
     results.querySelectorAll("[data-style]").forEach(el => el.setAttribute("aria-pressed", String(el.dataset.style === id)));
     if (view === "tree") renderResults();
@@ -230,17 +238,24 @@
   function refresh() {
     groupSelection = null;
     const list = visibleStyles();
+    if (!list.length) drawerOpen = false;
     if (list.length && !list.some(s => s.id === selected)) selected = list[0].id;
-    if (search.value.trim() || filter.value) {
+    if (view === "directory" && (search.value.trim() || filter.value)) {
       list.forEach(s => {openKeys.add("family:" + s.family); openKeys.add("group:" + s.group.id + ":" + s.family);});
     }
     renderResults(); renderDetail();
   }
   results.addEventListener("click", e => {
+    if(e.target.closest("[data-tree-expand]")) {
+      treeExpanded=!treeExpanded;
+      if(!treeExpanded) {openKeys.clear();openKeys.add("group:"+styleById[selected].group.id+":"+styleById[selected].family);}
+      renderResults();results.querySelector("[data-tree-expand]")?.focus();return;
+    }
     const group = e.target.closest("[data-group]");
     if (group) {
       groupSelection = group.dataset.group; drawerOpen = true;
-      document.body.classList.add("detail-open"); renderDetail(); return;
+      if(groupSelection.startsWith("group:")) openKeys.add(groupSelection);
+      document.body.classList.add("detail-open"); renderResults(); renderDetail(); return;
     }
     const toggle = e.target.closest("[data-toggle]");
     if (toggle) {
@@ -254,7 +269,11 @@
     const region = e.target.closest("[data-region]");
     if (region) {
       selectedRegion = selectedRegion === region.dataset.region ? "" : region.dataset.region;
-      renderResults(); return;
+      if(selectedRegion) {
+        const members=visibleStyles().filter(s=>AtlasViews.regionMatches(s,selectedRegion,data.regions));
+        if(members.length&&!members.some(s=>s.id===selected)) selected=members[0].id;
+      }
+      renderResults();renderDetail(); return;
     }
     const button = e.target.closest("[data-style]");
     if (!button) return;
@@ -263,7 +282,7 @@
   });
   detail.addEventListener("click", e => {
     const button = e.target.closest("[data-style]");
-    if (button) selectStyle(button.dataset.style);
+    if (button) openStyle(button.dataset.style);
   });
   results.addEventListener("keydown", e => {
     if ((e.key === "Enter" || e.key === " ") && e.target.closest("svg [role=button]")) {
@@ -284,44 +303,28 @@
     search.value = ""; filter.value = "";
     const s = styleById[id];
     openKeys.add("family:" + s.family); openKeys.add("group:" + s.group.id + ":" + s.family);
-    selected = id; refresh();
+    selected = id; drawerOpen = view === "tree"; refresh();
     $("explore").scrollIntoView({block:"start"});
   });
   $("source-list").innerHTML = data.sources.map(id => {
     const source = window.ATLAS.sources[id];
-    return source ? '<a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(source.name) + ' ↗</a>' : "";
+    return source ? '<a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(source.docId ? "["+source.docId+"] " : "") + esc(source.name) + (source.checked ? " · " + esc(source.checked) : " · 확인일 미기록") + ' ↗</a>' : "";
   }).join("");
-  function renderGuide() {
-    const guide = data.guide;
-    if (!guide) { $("guide").hidden = true; return; }
-    function entries(items, timeline) {
-      return items.map((item, index) => {
-        const source = window.ATLAS.sources[item.source];
-        const link = source ? '<a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">출처 ↗</a>' : "";
-        const relation = timeline && data.historyRelations?.find(r => r.id === item.id);
-        const related = relation ? styles.filter(s => relatedTo(s, relation)) : [];
-        const styleLinks = related.length ? '<details class="history-styles"><summary>관련 스타일 ' + related.length +
-          '개 보기</summary><div>' + related.map(s => '<button type="button" data-history-style="' + esc(s.id) +
-          '">' + esc(s.name) + '</button>').join("") + '</div></details>' : '';
-        return '<div class="guide-entry"><span class="guide-marker">' + (timeline ? "•" : String(index + 1).padStart(2,"0")) +
-          '</span><div>' + (item.date ? '<small>' + esc(item.date) + '</small>' : "") +
-          '<h4>' + esc(item.title) + '</h4><p>' + esc(item.text) + ' ' + link + '</p>' + styleLinks + '</div></div>';
-      }).join("");
-    }
-    $("process-guide").innerHTML = entries(guide.process || [], false);
-    $("history-guide").innerHTML = entries(guide.history || [], true);
+  function closeDrawer() {
+    drawerOpen=false; document.body.classList.remove("detail-open");
   }
-  $("history-guide").addEventListener("click", e => {
-    const button = e.target.closest("[data-history-style]");
-    if (!button || !styleById[button.dataset.historyStyle]) return;
-    search.value = ""; filter.value = "";
-    view = "tree"; selectedRegion = ""; groupSelection = null; drawerOpen = false;
-    document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
-    renderResults();
-    selectStyle(button.dataset.historyStyle);
+  function openStyle(id) {
+    if (!styleById[id]) return;
+    search.value=""; filter.value=""; selectedRegion=""; groupSelection=null;
+    selected=id;
+    openKeys.add("family:"+styleById[id].family);
+    openKeys.add("group:"+styleById[id].group.id+":"+styleById[id].family);
+    renderResults(); selectStyle(id);
     $("explore").scrollIntoView({block:"start"});
-  });
-  renderGuide();
+    if(view!=="tree" && matchMedia("(max-width:760px)").matches) detail.scrollIntoView({block:"start"});
+  }
+  if(data.flavorPaths && window.BeerInsights) BeerInsights.mount({data,styles,byId:styleById,openStyle,relatedTo,closeDrawer});
+  else for(const id of ["guide","relationships","compare"]) $(id).hidden=true;
   refresh();
   if (routeId() && styleById[routeId()]) $("explore").scrollIntoView({block:"start"});
 })();

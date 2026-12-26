@@ -33,7 +33,7 @@ window.ATLAS_DATA.beer = {
         ["oatmeal-stout","오트밀 스타우트","Oatmeal Stout","귀리를 활용해 부드러운 질감을 내는 스타우트입니다.","영국 계열","귀리, 커피, 질감"],
         ["imperial-stout","임페리얼 스타우트","Imperial Stout","높은 도수와 진한 볶은 풍미를 가진 강한 스타우트입니다.","영국 계열","초콜릿, 커피, 말린 과일"]
       ]},
-    {id:"wheat", name:"밀맥주", family:"ale", note:"밀을 사용하는 맥주에는 서로 다른 지역과 발효 전통이 있습니다.",
+    {id:"wheat", name:"밀·호밀 맥주", family:"ale", note:"밀이나 호밀을 사용하는 맥주에는 서로 다른 지역과 발효 전통이 있습니다.",
       styles:[
         ["weissbier","바이스비어","Weissbier","독일식 밀맥주로 바나나와 정향을 연상시키는 발효 향이 흔합니다.","독일","바나나, 정향"],
         ["dunkles-weissbier","둔클레스 바이스비어","Dunkles Weissbier","독일식 밀맥주의 발효 향에 어두운 맥아 풍미가 더해집니다.","독일","바나나, 빵 껍질"],
@@ -59,7 +59,7 @@ window.ATLAS_DATA.beer = {
         ["light-lager","아메리칸 라이트 라거","American Light Lager","가벼운 질감과 낮은 풍미 강도를 지향합니다.","미국","가벼운 질감"],
         ["international-lager","인터내셔널 페일 라거","International Pale Lager","밝은 색과 비교적 절제된 풍미의 넓은 라거 범주입니다.","다지역","곡물, 약한 홉"]
       ]},
-    {id:"amber-lager", name:"앰버 · 다크 라거", family:"lager", note:"맥아의 가열과 원료 선택에 따라 호박색부터 검은색까지 나타납니다.",
+    {id:"amber-lager", name:"앰버 · 다크 · 복 라거", family:"lager", note:"맥아의 가열과 원료 선택에 따라 밝은 색부터 검은색까지 나타납니다.",
       styles:[
         ["vienna-lager","비엔나 라거","Vienna Lager","호박색과 토스트 같은 맥아 풍미가 특징입니다.","오스트리아","토스트, 빵"],
         ["marzen","메르첸","Märzen","구운 맥아 풍미가 두드러지는 라거 전통입니다.","독일","빵 껍질, 토스트"],
@@ -96,19 +96,6 @@ window.ATLAS_DATA.beer.familyOverrides = {
   "baltic-porter":"lager", "kolsch":"ale", "altbier":"ale",
   "california-common":"lager", "gose":"mixed", "berliner-weisse":"mixed",
   "rauchbier":"lager"
-};
-
-window.ATLAS_DATA.beer.guide = {
-  process: [
-    {title:"제맥과 당화", text:"곡물을 발아시켜 얻은 맥아의 효소로 전분을 발효 가능한 당으로 바꿉니다.", source:"process"},
-    {title:"맥즙과 홉", text:"당이 든 액체를 분리하고 끓이며 홉의 쓴맛과 향을 조절합니다.", source:"process"},
-    {title:"발효와 숙성", text:"효모가 당을 알코올과 이산화탄소로 바꿉니다. 이후 숙성과 탄산 조절을 거칩니다.", source:"process"}
-  ],
-  history: [
-    {title:"고대 메소포타미아", date:"기원전 3천년기", text:"설형문자 기록에 곡물 음료의 생산과 공급이 등장합니다.", source:"ancient"},
-    {title:"바이에른의 저온 양조", date:"근세 유럽", text:"겨울철 양조와 차가운 저장 공간을 활용한 전통이 라거의 역사와 연결됩니다.", source:"lager"},
-    {title:"플젠의 필스너", date:"1842년", text:"오늘날 체코의 플젠에서 밝은 색의 라거가 양조되어 필스너 전통이 시작됐습니다.", source:"czech"}
-  ]
 };
 
 // Typical ingredient associations for search. These are not product recipes.
@@ -399,3 +386,298 @@ window.ATLAS_DATA.beer.historyRelations = [
   {id:"yeast-industry", all:true, relation:"발효 기술의 발전"},
   {id:"craft-hops", groups:["pale-ale","ipa"], relation:"현대 홉 풍미의 다양화"}
 ];
+
+// Verified style guideline ranges (not product measurements). Missing entries stay unknown.
+// Source: BJCP Beer Style Guidelines 2021, per-style reference below; reviewed 2026-12-26.
+window.ATLAS_DATA.beer.measurements = {
+  "altbier":{"abv":[4.3,5.5],"ibu":[25,50],"srm":[9,17]},
+  "american-barleywine":{"abv":[8,12],"ibu":[50,100],"srm":[9,18]},
+  "american-ipa":{"abv":[5.5,7.5],"ibu":[40,70],"srm":[6,14]},
+  "american-lager":{"abv":[4.2,5.3],"ibu":[8,18],"srm":[2,3.5]},
+  "american-pale-ale":{"abv":[4.5,6.2],"ibu":[30,50],"srm":[5,10]},
+  "american-wheat":{"abv":[4,5.5],"ibu":[15,30],"srm":[3,6]},
+  "australian-sparkling":{"abv":[4.5,6],"ibu":[20,35],"srm":[4,7]},
+  "baltic-porter":{"abv":[6.5,9.5],"ibu":[20,40],"srm":[17,30]},
+  "belgian-blond":{"abv":[6,7.5],"ibu":[15,30],"srm":[4,6]},
+  "belgian-dark-strong":{"abv":[8,12],"ibu":[20,35],"srm":[12,22]},
+  "berliner-weisse":{"abv":[2.8,3.8],"ibu":[3,8],"srm":[2,3]},
+  "biere-de-garde":{"abv":[6,8.5],"ibu":[18,28],"srm":[6,19]},
+  "bock":{"abv":[6.3,7.2],"ibu":[20,27],"srm":[14,22]},
+  "british-brown":{"abv":[4.2,5.9],"ibu":[20,30],"srm":[12,22]},
+  "california-common":{"abv":[4.5,5.5],"ibu":[30,45],"srm":[9,14]},
+  "cream-ale":{"abv":[4.2,5.6],"ibu":[8,20],"srm":[2,5]},
+  "czech-pale-lager":{"abv":[3,4.1],"ibu":[20,35],"srm":[3,6]},
+  "czech-premium-lager":{"abv":[4.2,5.8],"ibu":[30,45],"srm":[3.5,6]},
+  "dark-mild":{"abv":[3,3.8],"ibu":[10,25],"srm":[14,25]},
+  "doppelbock":{"abv":[7,10],"ibu":[16,26],"srm":[6,25],"scope":"밝은 색과 어두운 색 변형을 포함"},
+  "double-ipa":{"abv":[7.5,10],"ibu":[60,100],"srm":[6,14]},
+  "dry-stout":{"abv":[3.8,5],"ibu":[25,45],"srm":[25,40]},
+  "dubbel":{"abv":[6,7.6],"ibu":[15,25],"srm":[10,17]},
+  "dunkel":{"abv":[4.5,5.6],"ibu":[18,28],"srm":[17,28]},
+  "dunkles-weissbier":{"abv":[4.3,5.6],"ibu":[10,18],"srm":[14,23]},
+  "eisbock":{"abv":[9,14],"ibu":[25,35],"srm":[17,30]},
+  "english-barleywine":{"abv":[8,12],"ibu":[35,70],"srm":[8,22]},
+  "english-ipa":{"abv":[5,7.5],"ibu":[40,60],"srm":[6,14]},
+  "festbier":{"abv":[5.8,6.3],"ibu":[18,25],"srm":[4,6]},
+  "flanders-red":{"abv":[4.6,6.5],"ibu":[10,25],"srm":[10,17]},
+  "german-pils":{"abv":[4.4,5.2],"ibu":[22,40],"srm":[2,4]},
+  "gose":{"abv":[4.2,4.8],"ibu":[5,12],"srm":[3,4]},
+  "grodziskie":{"abv":[2.5,3.3],"ibu":[20,35],"srm":[3,6]},
+  "gueuze":{"abv":[5,8],"ibu":[0,10],"srm":[5,6]},
+  "hazy-ipa":{"abv":[6,9],"ibu":[25,60],"srm":[3,7]},
+  "helles":{"abv":[4.7,5.4],"ibu":[16,22],"srm":[3,5]},
+  "helles-bock":{"abv":[6.3,7.4],"ibu":[23,35],"srm":[6,9]},
+  "helles-export":{"abv":[5,6],"ibu":[20,30],"srm":[4,6]},
+  "imperial-stout":{"abv":[8,12],"ibu":[50,90],"srm":[30,40]},
+  "international-lager":{"abv":[4.5,6],"ibu":[18,25],"srm":[2,6]},
+  "kolsch":{"abv":[4.4,5.2],"ibu":[18,30],"srm":[3.5,5]},
+  "lambic":{"abv":[5,6.5],"ibu":[0,10],"srm":[3,6]},
+  "light-lager":{"abv":[2.8,4.2],"ibu":[8,12],"srm":[2,3]},
+  "marzen":{"abv":[5.6,6.3],"ibu":[18,24],"srm":[8,17]},
+  "nz-pilsner":{"abv":[4.5,5.8],"ibu":[25,45],"srm":[2,6]},
+  "oatmeal-stout":{"abv":[4.2,5.9],"ibu":[25,40],"srm":[22,40]},
+  "oud-bruin":{"abv":[4,8],"ibu":[20,25],"srm":[17,22]},
+  "porter":{"abv":[4,5.4],"ibu":[18,35],"srm":[20,30]},
+  "rauchbier":{"abv":[4.8,6],"ibu":[20,30],"srm":[12,22]},
+  "roggenbier":{"abv":[4.5,6],"ibu":[10,20],"srm":[14,19]},
+  "sahti":{"abv":[7,11],"ibu":[0,15],"srm":[4,22]},
+  "saison":{"abv":[5,7],"ibu":[20,35],"srm":[5,14],"scope":"표준 도수·밝은 색 변형 (table 3.5–5%, super 7–9.5%; 어두운 색 15–22 SRM)"},
+  "schwarzbier":{"abv":[4.4,5.4],"ibu":[20,35],"srm":[19,30]},
+  "sweet-stout":{"abv":[4,6],"ibu":[20,40],"srm":[30,40]},
+  "tripel":{"abv":[7.5,9.5],"ibu":[20,40],"srm":[4.5,7]},
+  "vienna-lager":{"abv":[4.7,5.5],"ibu":[18,30],"srm":[9,15]},
+  "weissbier":{"abv":[4.3,5.6],"ibu":[8,15],"srm":[2,6]},
+  "weizenbock":{"abv":[6.5,9],"ibu":[15,30],"srm":[6,25],"scope":"밝은 색과 어두운 색 변형을 포함"},
+  "witbier":{"abv":[4.5,5.5],"ibu":[8,20],"srm":[2,4]}
+};
+
+// Additional styles fill catalogue gaps and broaden geographic coverage.
+// Editorial labels and identifiers remain stable; category codes are not product claims.
+(() => {
+  const beer = window.ATLAS_DATA.beer;
+  const add = (group, rows) => beer.groups.find(g => g.id === group).styles.push(...rows);
+  add("pale-ale", [
+    ["australian-sparkling","오스트레일리안 스파클링 에일","Australian Sparkling Ale","호주식 상면발효 맥주로 높은 탄산과 과일 계열 발효 향이 특징입니다.","호주","배, 사과, 허브"]
+  ]);
+  add("pale-lager", [
+    ["helles-export","도르트문트 엑스포트","German Helles Exportbier","도르트문트에서 발전한 맥아와 홉의 균형 있는 밝은 라거입니다.","독일","빵, 허브, 균형"]
+  ]);
+  add("amber-lager", [
+    ["helles-bock","헬레스 복","Helles Bock","밝은 색과 풍부한 맥아 풍미를 가진 강한 라거입니다.","독일","빵, 맥아, 홉"],
+    ["eisbock","아이스복","Eisbock","동결 농축으로 물의 일부를 제거한 복 전통입니다.","독일","맥아, 말린 과일"]
+  ]);
+  add("belgian", [["belgian-blond","벨지안 블론드","Belgian Blond Ale","밝은 색과 비교적 절제된 발효 향을 가진 벨기에 에일입니다.","벨기에","곡물, 과일, 향신료"]]);
+  add("wheat", [["roggenbier","로겐비어","Roggenbier","호밀 맥아와 독일식 밀맥주 효모를 연결한 전통입니다.","독일","호밀, 후추, 정향"]]);
+  // Existing bock id is retained, but the specific entry is distinguished from the family.
+  const bock = beer.groups.find(g => g.id === "amber-lager").styles.find(s => s[0] === "bock");
+  bock.splice(1,5,"둔클레스 복","Dunkles Bock","호박색에서 갈색을 띠는 강한 맥아 중심 라거입니다.","독일","맥아, 토스트");
+  beer.groups.push({id:"british-strong",name:"브라운 · 강한 에일",family:"ale",note:"영국의 맥아 중심 에일과 발리와인 전통, 미국의 강한 홉 중심 변형을 비교합니다.",styles:[
+    ["dark-mild","다크 마일드","Dark Mild","낮은 도수와 부드러운 어두운 맥아 풍미가 특징입니다.","영국","맥아, 토스트"],
+    ["british-brown","브리티시 브라운 에일","British Brown Ale","견과와 토스트를 연상시키는 맥아 풍미의 에일입니다.","영국","견과, 빵"],
+    ["english-barleywine","잉글리시 발리와인","English Barleywine","높은 도수와 깊은 맥아 풍미가 특징인 강한 에일입니다.","영국","토피, 말린 과일"],
+    ["american-barleywine","아메리칸 발리와인","American Barleywine","강한 맥아와 뚜렷한 홉 풍미가 공존하는 미국식 변형입니다.","미국","맥아, 감귤, 홉"]
+  ]});
+  add("other-traditions", [
+    ["cream-ale","크림 에일","Cream Ale","밝은 색과 절제된 향을 가진 미국식 에일로 유제품을 뜻하지 않습니다.","미국","곡물, 가벼운 질감"],
+    ["sahti","사흐티","Sahti","주니퍼와 곡물을 활용하고 맥즙을 끓이지 않는 핀란드 농가 맥주 전통입니다.","핀란드","주니퍼, 바나나, 맥아"],
+    ["grodziskie","그로지스키에","Piwo Grodziskie","참나무로 훈연한 밀맥아, 높은 탄산과 산미 없는 깔끔한 향의 폴란드 전통입니다.","폴란드","훈연, 밀, 허브"],
+    ["nz-pilsner","뉴질랜드 필스너","New Zealand Pilsner","현지 홉 향을 강조하는 밝은 맥주로 라거 또는 중립적 에일 효모를 사용합니다.","뉴질랜드","라임, 구스베리, 열대과일"],
+    ["umqombothi","움콤보티","Umqombothi","수수맥아와 옥수수를 이용하며 효모와 세균의 발효가 관여하는 남아프리카 전통 맥주입니다.","남아프리카공화국","곡물, 산미, 걸쭉한 질감"]
+  ]);
+  Object.assign(beer.familyOverrides, {"cream-ale":"ale",sahti:"ale",grodziskie:"ale","nz-pilsner":"other",umqombothi:"mixed","biere-de-garde":"other","baltic-porter":"lager"});
+  Object.assign(beer.ingredientTags,{
+    "helles-export":["보리맥아","홉"],"helles-bock":["보리맥아"],bock:["뮌헨 맥아","비엔나 맥아"],
+    "british-brown":["보리맥아"],"dark-mild":["보리맥아"],"english-barleywine":["보리맥아"],"american-barleywine":["보리맥아","홉"],
+    "australian-sparkling":["보리맥아","호주 홉"],"belgian-blond":["보리맥아"],"roggenbier":["호밀 맥아","보리맥아"],
+    "cream-ale":["보리맥아"],sahti:["보리맥아","호밀","주니퍼"],grodziskie:["참나무 훈연 밀맥아"],"nz-pilsner":["보리맥아","뉴질랜드 홉"],
+    umqombothi:["수수맥아","옥수수"],"hazy-ipa":["보리맥아","홉","밀·귀리 등 곡물"],"american-ipa":["보리맥아","홉"]
+  });
+  const root="https://styles.bjcp.org/bjcp-2021-beer/";
+  const ref=(code,path,scope="exact")=>({code,url:root+path,scope});
+  Object.assign(beer.bjcpReferences,{
+    "helles-export":ref("5C","5/5c-german-helles-exportbier"),bock:ref("6C","6/6c-dunkles-bock"),
+    "helles-bock":ref("4C","4/4c-helles-bock"),eisbock:ref("9B","9/9b-eisbock"),
+    "dark-mild":ref("13A","13/13a-dark-mild"),"british-brown":ref("13B","13/13b-british-brown-ale"),
+    "english-barleywine":ref("17D","17/17d-english-barleywine"),"american-barleywine":ref("22C","22/22c-american-barleywine"),
+    "belgian-blond":ref("25A","25/25a-belgian-blond-ale"),"cream-ale":ref("1C","1/1c-cream-ale"),
+    "australian-sparkling":ref("12B","12/12b-australian-sparkling-ale"),sahti:ref("27 · Sahti","27/27i-sahti"),
+    "nz-pilsner":ref("X5","b/x5-new-zealand-pilsner"),
+    grodziskie:{code:"27 · Piwo Grodziskie",url:"https://www.bjcp.org/style/2021/27/historical-beer/",scope:"exact"},
+    roggenbier:{code:"27 · Roggenbier",url:"https://www.bjcp.org/style/2021/27/",scope:"exact"},
+    "session-ipa":ref("21B · 강도 변형","21/21b-specialty-ipa","related"),
+    "english-pale-ale":ref("11 · British Bitter","11","related"),
+    "wild-ale":ref("28 · American Wild Ale","28","related")
+  });
+  for (const id of ["bitter","west-coast-ipa","black-ipa","belgian-ipa","kriek"]) beer.bjcpReferences[id].scope="related";
+  const others = beer.context.fermentation;
+  others.other={title:"발효 방식이 다양한 전통",text:"이 분류는 양조 효모와 온도의 조합이 다양하거나, 하나의 발효 계열로 한정하기 어려운 경우입니다.",sources:["bjcp"]};
+  Object.assign(beer.context.overrides,{
+    "nz-pilsner":{family:"other",extra:"중립적인 라거 효모 또는 저온의 중립적 에일 효모가 모두 쓰입니다.",sources:["bjcp"]},
+    "biere-de-garde":{family:"other",extra:"에일 또는 라거 효모로 발효하며 차갑게 저장하는 전통입니다.",sources:["bjcp"]},
+    sahti:{family:"ale",extra:"일반적인 현대 맥주와 달리 맥즙을 끓이지 않는 전통이며 주니퍼 가지를 맥즙 분리에 이용합니다.",sources:["bjcp"]},
+    umqombothi:{family:"mixed",extra:"수수맥아와 옥수수를 사용하고 유산균 산 생성과 효모의 알코올 발효가 관여합니다. 제조 시기와 재료는 다양합니다.",sources:["sorghum","umqombothi"]}
+  });
+  beer.context.groups["british-strong"]={text:"낮은 도수의 마일드와 높은 도수의 발리와인을 같은 역사적 계보로 단정하지 않습니다. 영국의 발리와인은 미국 크래프트 양조에서 홉 풍미가 더 두드러지는 방향으로 변형되었습니다.",sources:["bjcp"]};
+  beer.measurementsReviewed="2026-12-26";
+  beer.styleSources={umqombothi:["sorghum","umqombothi"]};
+})();
+
+// Directed historical claims are distinct from stylistic similarity and ingredients.
+window.ATLAS_DATA.beer.styleRelations = [
+  {from:"english-pale-ale",to:"american-pale-ale",type:"historical_adaptation",label:"지역적 변형",text:"영국식 페일 에일을 미국산 홉과 현지 양조 관행으로 재해석했습니다.",refs:["american-pale-ale"]},
+  {from:"english-pale-ale",to:"bitter",type:"shared_tradition",label:"전통 공유",text:"영국의 페일 에일·비터 용례는 겹치며 강도 및 제공 방식에 따라 나뉩니다. 동일한 이름은 아닙니다.",refs:["bitter"]},
+  {from:"english-pale-ale",to:"english-ipa",type:"historical_adaptation",label:"수출 전통",text:"런던의 저장용 페일 에일이 18세기 말 인도로 수출됐습니다. 특정 양조자가 최초 발명했다는 주장은 확정하지 않습니다.",refs:["english-ipa"]},
+  {from:"english-ipa",to:"american-ipa",type:"historical_adaptation",label:"미국식 재해석",text:"미국 크래프트 양조에서 영국식 IPA를 현지 홉과 발효 풍미로 재구성했습니다.",refs:["american-ipa"]},
+  {from:"american-ipa",to:"west-coast-ipa",type:"style_variant",label:"하위 표현",text:"건조하고 쓴맛이 뚜렷한 미국식 IPA를 가리키는 표현이며, BJCP 21A의 별도 수치 범주는 아닙니다.",refs:["american-ipa"]},
+  {from:"american-ipa",to:"hazy-ipa",type:"historical_adaptation",label:"현대적 변형",text:"미국 뉴잉글랜드에서 과일 계열 홉 향, 부드러운 질감과 탁도를 강조하는 IPA가 발전했습니다.",refs:["hazy-ipa"]},
+  {from:"american-ipa",to:"double-ipa",type:"style_variant",label:"강도 확장",text:"1990년대 중후반 미국에서 도수와 홉 강도를 높인 변형이 발전했습니다.",refs:["double-ipa"]},
+  {from:"american-ipa",to:"session-ipa",type:"style_variant",label:"강도 변형",text:"기본 IPA의 강도를 낮춘 표현입니다. 실제 스타일 및 도수는 제품마다 확인합니다.",refs:["session-ipa"]},
+  {from:"porter",to:"dry-stout",type:"historical_adaptation",label:"포터에서 분화",text:"런던 포터 전통에서 아일랜드 스타우트가 발전하며 볶은 보리·어두운 맥아의 풍미가 강조됐습니다.",refs:["dry-stout"]},
+  {from:"porter",to:"baltic-porter",type:"historical_adaptation",label:"발트해 지역 변형",text:"영국 포터 수입의 영향을 받아 발트해 여러 국가에서 독자적으로 발전했습니다. 일부에서 하면 효모로 전환했습니다.",refs:["baltic-porter"]},
+  {from:"czech-premium-lager",to:"german-pils",type:"historical_adaptation",label:"현지 양조에 맞춘 변형",text:"체코 필스너를 독일의 물과 홉, 양조 조건에 맞춰 변화시킨 계열입니다.",refs:["german-pils"]},
+  {from:"czech-premium-lager",to:"helles",type:"historical_influence",label:"경쟁과 영향",text:"뮌헨의 헬레스는 밝은 필스너형 맥주와 경쟁하는 과정에서 1894년 등장한 것으로 설명됩니다.",refs:["helles"]},
+  {from:"czech-premium-lager",to:"helles-export",type:"historical_influence",label:"지역적 대응",text:"1870년대 도르트문트에서 밝은 필스너형 맥주에 대응해 발전했습니다.",refs:["helles-export"]},
+  {from:"marzen",to:"festbier",type:"historical_influence",label:"축제 전통의 변화",text:"뮌헨 축제에서 기존 호박색 맥주 대신 밝은 페스트비어가 주류가 되었습니다. 두 범주의 색과 맥아 균형은 다릅니다.",refs:["festbier"]},
+  {from:"bock",to:"helles-bock",type:"style_variant",label:"같은 복 계열",text:"밝은 색과 더 뚜렷한 홉 균형을 가진 복 계열입니다. 직접적인 발명 계보는 단정하지 않습니다.",refs:["helles-bock"]},
+  {from:"bock",to:"doppelbock",type:"shared_tradition",label:"복 전통 공유",text:"맥아 중심 복 전통의 서로 다른 강도입니다. 단일 레시피의 직접 계보를 뜻하지 않습니다.",refs:["bock","doppelbock"]},
+  {from:"doppelbock",to:"eisbock",type:"process_variant",label:"동결 농축",text:"강한 복 계열 맥주에서 물의 일부를 동결 제거하는 농축 과정이 특징입니다.",refs:["eisbock"]},
+  {from:"weissbier",to:"dunkles-weissbier",type:"style_variant",label:"맥아 색·풍미 변형",text:"같은 밀맥주 효모 풍미에 어두운 맥아 풍미가 결합합니다.",refs:["dunkles-weissbier"]},
+  {from:"dunkles-weissbier",to:"roggenbier",type:"ingredient_variant",label:"곡물 변형",text:"밀 대신 호밀 맥아를 중심으로 하면서 유사한 효모 풍미를 보입니다.",refs:["roggenbier"]},
+  {from:"lambic",to:"gueuze",type:"process_variant",label:"블렌딩·재발효",text:"서로 다른 숙성 단계의 람빅을 혼합하고 병에서 재발효하는 전통입니다.",refs:["gueuze"]},
+  {from:"lambic",to:"kriek",type:"ingredient_variant",label:"과일 변형",text:"람빅을 기반으로 체리를 더하는 과일 람빅 전통입니다.",refs:["kriek"]},
+  {from:"english-barleywine",to:"american-barleywine",type:"style_variant",label:"지역 변형",text:"미국식 발리와인은 영국식보다 대체로 홉 풍미와 쓴맛을 더 강조합니다.",refs:["american-barleywine","english-barleywine"]},
+  {from:"rauchbier",to:"grodziskie",type:"similarity",label:"훈연 공정 비교",text:"둘 다 훈연 맥아를 사용하지만 라우흐비어는 대표적으로 라거, 그로지스키에는 밀맥아를 이용한 에일입니다. 계보 관계가 아닙니다.",refs:["rauchbier","grodziskie"]},
+  {from:"german-pils",to:"nz-pilsner",type:"similarity",label:"필스너형 풍미 비교",text:"뉴질랜드 홉을 강조하고 라거 또는 중립적 에일 효모를 활용합니다. 독일 필스의 직계 후손이라는 뜻은 아닙니다.",refs:["nz-pilsner","german-pils"]}
+];
+
+// Each point is an approximate regional anchor, not a brewery location.
+// "related" connects historical context without claiming the region is a style's birthplace.
+window.ATLAS_DATA.beer.regions = {
+  "영국":{point:[-2,54],tradition:"페일 에일·비터와 포터, 캐스크 제공",text:"런던의 포터와 저장용 페일 에일, 버튼의 IPA 전통 및 펍의 캐스크 제공 관행을 함께 볼 수 있습니다.",sources:["bjcp"]},
+  "아일랜드":{point:[-8,53],tradition:"아이리시 스타우트",text:"런던 포터에서 영향을 받아 지역 스타우트 전통이 발전했습니다. 질소를 활용한 현대 드래프트 제공 방식과 역사적인 포터 양조는 구별합니다.",sources:["bjcp","guinness"]},
+  "독일":{point:[10,51],tradition:"저온 저장·밀맥주·지역별 에일",text:"바이에른의 저온 양조, 남부의 밀맥주와 뮌헨 라거, 쾰른·뒤셀도르프의 에일 발효 후 저온 저장은 서로 다른 전통입니다.",sources:["lager","bjcp"]},
+  "체코":{point:[15,49.8],tradition:"플젠의 밝은 라거",text:"플젠의 1842년 양조가 중요한 이정표입니다. 낮은 미네랄의 물과 체코 홉, 맥아 처리 등이 함께 작용하며 물만으로 기원을 설명하지 않습니다.",sources:["czech","bjcp"]},
+  "오스트리아":{point:[14,47.5],tradition:"비엔나 라거",text:"호박색 비엔나 라거는 비엔나 맥아의 구운 빵 계열 풍미와 연결됩니다. 19세기 말 이주 양조자들이 멕시코에 이 전통을 전했습니다.",sources:["bjcp"]},
+  "벨기에":{point:[4.5,50.8],tradition:"수도원·농가·자연발효",text:"왈로니아의 세종, 수도원 양조, 브뤼셀 주변 람빅과 플랑드르 숙성 산미 맥주는 각각 다른 발효 전통입니다. 벨기에 맥주 문화는 2016년 유네스코 무형유산 대표목록에 등재되었습니다.",sources:["belgiumCulture","bjcp"]},
+  "프랑스":{point:[2,46],tradition:"북부의 저장 맥주",text:"비에르 드 가르드는 프랑스 북부의 저장 맥주 전통으로 에일 또는 라거 효모를 사용할 수 있습니다.",sources:["bjcp"]},
+  "발트 지역":{point:[21,57],tradition:"발틱 포터",text:"영국 포터의 영향을 받은 발트해 주변 여러 나라의 강한 어두운 맥주입니다. 오늘날 라거 발효가 흔하지만 지역별 예외가 있습니다.",sources:["bjcp"]},
+  "미국":{point:[-100,39],tradition:"이주 라거와 크래프트 에일",text:"유럽 양조 전통의 현지화와 1970~1980년대 크래프트 양조의 홉 중심 재해석이 공존합니다.",sources:["bjcp","craftHistory"]},
+  "멕시코":{point:[-102,23],tradition:"비엔나 라거 전통의 전파",text:"19세기 후반 오스트리아계 양조자의 비엔나 라거 전파가 BJCP에 기록되어 있습니다. 현대 멕시코 맥주 전체가 이 스타일인 것은 아닙니다.",related:["vienna-lager"],sources:["bjcp"]},
+  "핀란드":{point:[26,64],tradition:"사흐티 농가 양조",text:"주니퍼와 곡물을 활용하고 맥즙을 끓이지 않는 지역 농가 양조 전통입니다.",sources:["bjcp"]},
+  "폴란드":{point:[19,52],tradition:"그로지스키에와 발틱 포터",text:"그로지스크의 훈연 밀맥주와 발트해 지역 포터 전통을 비교할 수 있습니다.",related:["baltic-porter"],sources:["bjcp"]},
+  "호주":{point:[134,-25],tradition:"스파클링 에일",text:"높은 자연 탄산과 발효 과일 향을 갖는 에일 전통은 영국산 병입 페일 에일과의 경쟁 속에서 발전했습니다.",sources:["bjcp"]},
+  "뉴질랜드":{point:[173,-41],tradition:"현지 홉 중심 필스너",text:"1990년대 중반 현지 양조 사례와 함께 뉴질랜드 홉 중심의 필스너형 맥주가 발전했습니다.",sources:["bjcp"]},
+  "일본":{point:[139,36],tradition:"근대 맥주 산업",text:"1870년 요코하마 스프링밸리 양조장, 1876년 삿포로 관영 양조장이 근대 산업화의 사례입니다. 국제 페일 라거는 이 산업 맥락을 탐색하기 위한 연결입니다.",related:["international-lager"],sources:["japanHistory"]},
+  "대한민국":{point:[127.8,36.1],tradition:"근대 양조 산업과 라거",text:"1933년 식민지 시기에 조선맥주와 쇼와기린맥주 양조사가 설립되었습니다. 국립민속박물관 자료는 국내 대형 양조사의 라거 중심 생산을 설명합니다. 개별 제품 스타일은 별도 확인합니다.",related:["international-lager"],sources:["koreaHistory","koreanBrewing"]},
+  "남아프리카공화국":{point:[25,-29],tradition:"수수·옥수수 전통 맥주",text:"움콤보티는 맥아 수수와 옥수수, 효모 및 세균의 발효를 활용하는 탁한 전통 곡물 맥주입니다. 유럽식 스타일 지침에 맞추어 수치 범위를 추정하지 않습니다.",sources:["sorghum","umqombothi"]}
+};
+
+window.ATLAS_DATA.beer.flavorPaths = [
+  {id:"malt-roast",title:"맥아의 가열과 색·볶은 향",nodes:[
+    ["원료","맥아·볶은 곡물","맥아의 종류와 가열 정도가 색과 향의 바탕을 만듭니다."],
+    ["공정","건조·로스팅","가열 중 마이야르 반응 등으로 색과 향 성분이 달라집니다."],
+    ["풍미","토스트 · 커피 · 코코아","실제 커피나 코코아가 첨가되었다는 뜻은 아닙니다."]
+  ],styles:["dunkel","porter","dry-stout","schwarzbier","imperial-stout"],sources:["maltQuality","labBrewing","bjcp"]},
+  {id:"malt-sugar",title:"당화·발효도와 바디",nodes:[
+    ["원료","곡물 전분","맥아 효소는 전분을 당으로 변환하는 데 기여합니다."],
+    ["공정","당화와 발효","당화 조건과 효모의 당 이용 능력은 발효 후 잔류 추출물에 영향을 줍니다."],
+    ["풍미","바디 · 드라이함","잔류 성분과 알코올, 탄산이 함께 질감과 단맛 인상을 바꿉니다."]
+  ],styles:["saison","tripel","dark-mild","english-barleywine"],sources:["labBrewing","analytics","bjcp"]},
+  {id:"hop-bitter",title:"홉 가열과 쓴맛",nodes:[
+    ["원료","홉 알파산","홉 품종과 투입량에 따라 알파산 공급이 달라집니다."],
+    ["공정","맥즙 끓이기","가열 중 알파산이 이소알파산으로 전환되며 쓴맛에 기여합니다."],
+    ["풍미","쓴맛","IBU와 체감 쓴맛은 동일하지 않습니다."]
+  ],styles:["german-pils","english-ipa","american-ipa","double-ipa"],sources:["hopChemistry","bjcp"]},
+  {id:"hop-aroma",title:"홉 향과 드라이 호핑",nodes:[
+    ["원료","홉의 휘발성 향 성분","품종에 따라 감귤·솔·열대과일 등을 연상시키는 성분 구성이 다릅니다."],
+    ["공정","후반 첨가·드라이 호핑","끓임 후 또는 발효 중 첨가로 향 추출과 변환 양상이 달라집니다."],
+    ["풍미","감귤 · 열대과일 · 솔","헤이지 IPA의 경우 곡물과 홉 성분은 탁도 및 질감에도 연관됩니다. 향만으로 품종을 확정할 수 없습니다."]
+  ],styles:["american-pale-ale","american-ipa","hazy-ipa","nz-pilsner"],sources:["analytics","hopChemistry","bjcp"]},
+  {id:"yeast-ester",title:"효모의 에스터와 페놀",nodes:[
+    ["원료","효모·발효 전구체","효모 균주에 따라 만들어지는 향 성분이 달라집니다."],
+    ["공정","알코올 발효","균주와 온도 등 조건은 에스터와 페놀의 생성에 영향을 미칩니다."],
+    ["풍미","바나나 · 정향 · 배","이소아밀 아세테이트는 바나나 향, 일부 페놀은 정향 향과 연결됩니다. 과일 첨가와 구분합니다."]
+  ],styles:["weissbier","weizenbock","roggenbier","tripel","sahti"],sources:["flavorFaults","bjcp"]},
+  {id:"water-ions",title:"양조수의 미네랄과 감각 균형",nodes:[
+    ["원료","칼슘 · 황산염 · 염화물","알칼리도와 미네랄 구성은 양조수의 중요한 속성입니다."],
+    ["공정","당화 pH·양조수 조정","칼슘 등은 당화 pH와 효소 활성에 관여합니다."],
+    ["풍미","쓴맛의 인상 · 바디","황산염은 건조하고 선명한 쓴맛을, 염화물은 충만한 질감을 강조할 수 있습니다. 농도와 맥주 구성에 따라 달라집니다."]
+  ],styles:["czech-premium-lager","german-pils","english-ipa","hazy-ipa","helles-export"],sources:["water","bjcp"]},
+  {id:"mixed-acid",title:"혼합 미생물과 산미",nodes:[
+    ["원료","효모 · 유산균","여러 미생물 또는 환경에서 유입된 미생물이 관여할 수 있습니다."],
+    ["공정","산 생성·발효·숙성","젖산 발효와 알코올 발효는 서로 다른 경로이며 순서는 전통마다 다릅니다."],
+    ["풍미","산미 · 숙성 향","산미의 강도와 향은 미생물 구성과 숙성 조건에 따라 다릅니다."]
+  ],styles:["lambic","gueuze","gose","berliner-weisse","flanders-red","umqombothi"],sources:["microbes","bjcp","sorghum"]},
+  {id:"smoke",title:"훈연 원료와 연기 향",nodes:[
+    ["원료","훈연 맥아","훈연에 노출된 맥아에서 연기 향 성분이 생길 수 있습니다."],
+    ["공정","훈연·당화","훈연은 발효 유형이 아니라 맥아 처리 방식입니다."],
+    ["풍미","연기 · 나무","사용한 목재 및 원료와 양조 조건에 따라 풍미가 달라집니다."]
+  ],styles:["rauchbier","grodziskie"],sources:["bjcp"]},
+  {id:"conditioning",title:"숙성과 탄산, 질감",nodes:[
+    ["원료","발효된 맥주 · 효모","발효 후에도 효모와 향미 성분은 변화할 수 있습니다."],
+    ["공정","저온 저장·병내 재발효","저온 저장과 병내 재발효는 서로 다른 숙성 방식입니다."],
+    ["풍미","깔끔함 · 탄산감","저온 저장은 침전에, 병내 재발효는 자연 탄산 형성에 기여할 수 있습니다."]
+  ],styles:["kolsch","altbier","helles","gueuze","tripel","australian-sparkling"],sources:["process","bjcp"]}
+];
+
+window.ATLAS_DATA.beer.quality = [
+  {title:"산화·노화",text:"산소 접촉과 저장 조건 등으로 향이 감소하거나 종이 같은 노화 향이 생길 수 있습니다. 단일 화학 측정값으로 모든 노화를 판정할 수 없습니다.",sources:["oxidation"]},
+  {title:"광취",text:"빛과 리보플라빈의 작용으로 홉 유래 화합물이 변해 불쾌한 황 화합물(MBT) 향이 생길 수 있습니다.",sources:["hopChemistry","oxidation"]},
+  {title:"발효 향의 맥락",text:"디아세틸의 버터 향이나 페놀의 정향 향은 스타일과 강도에 따라 결점 또는 허용 풍미가 될 수 있습니다.",sources:["flavorFaults","bjcp"]},
+  {title:"탁도·거품·탄산",text:"탁도와 탄산감은 스타일의 일부일 수 있습니다. 맑고 거품이 많은 맥주를 일률적으로 더 높은 품질이라고 평가할 수 없습니다.",sources:["analytics","bjcp"]}
+];
+
+window.ATLAS_DATA.beer.products = [
+  {id:"pilsner-urquell",style:"czech-premium-lager",name:"Pilsner Urquell",abv:4.4,ibu:null,srm:null,region:"체코",flavor:"맥아, 홉의 쓴맛",source:"urquell",market:"제조사 영문 정보",checked:"2026-12-26"},
+  {id:"sierra-pale",style:"american-pale-ale",name:"Sierra Nevada Pale Ale",abv:5.6,ibu:38,srm:null,region:"미국",flavor:"캐스케이드 홉, 솔·감귤 향",source:"sierra",market:"제조사 영문 정보",checked:"2026-12-26"},
+  {id:"guinness-draught",style:"dry-stout",name:"Guinness Draught",abv:4.2,ibu:null,srm:null,region:"아일랜드",flavor:"볶은 보리, 커피·초콜릿 인상",source:"guinness",market:"한국어 제품 페이지",checked:"2026-12-26"},
+  {id:"westmalle-tripel",style:"tripel",name:"Westmalle Tripel",abv:9.5,ibu:null,srm:null,ebc:11,ebu:38,region:"벨기에",flavor:"과일 향, 드라이한 마무리",source:"westmalle",market:"제조사 영문 정보",checked:"2026-12-26"},
+  {id:"weihenstephan-wheat",style:"weissbier",name:"Weihenstephaner Wheat Beer",abv:5.4,ibu:14,srm:null,region:"독일",flavor:"바나나·정향 향",source:"weihenstephan",market:"제조사 영문 정보",checked:"2026-12-26"}
+];
+
+// Revise the existing guide using the same data model; no second independent timeline.
+(() => {
+  const b=window.ATLAS_DATA.beer;
+  b.guide.process=[
+    {id:"malting",title:"제맥",short:"맥아",text:"곡물을 발아시켜 효소를 확보하고 건조합니다. 가열 방식은 색과 향에 영향을 줍니다.",source:"labBrewing",paths:["malt-roast"]},
+    {id:"mashing",title:"분쇄·당화",short:"당이 든 혼합물",text:"효소가 전분을 발효 가능한 당과 다른 추출물로 바꿉니다. 물의 알칼리도와 당화 조건이 영향을 줍니다.",source:"labBrewing",paths:["malt-sugar","water-ions"]},
+    {id:"lautering",title:"맥즙 분리",short:"맥즙",text:"일반적인 현대 양조에서는 고형물과 당이 든 액체를 분리합니다.",source:"process",paths:["malt-sugar"]},
+    {id:"boiling",title:"끓임·홉 첨가",short:"홉 맥즙",text:"끓임은 홉의 쓴맛 성분 형성과 단백질 응집 등에 관여합니다. 사흐티처럼 끓이지 않는 전통도 있습니다.",source:"hopChemistry",paths:["hop-bitter","hop-aroma"]},
+    {id:"fermentation",title:"냉각·발효",short:"발효 맥주",text:"효모가 맥즙의 당을 에탄올과 이산화탄소로 바꾸며 향 성분을 만듭니다. 일부 스타일은 유산균도 관여합니다.",source:"microbes",paths:["yeast-ester","mixed-acid","hop-aroma"]},
+    {id:"conditioning",title:"숙성·포장",short:"완성 맥주",text:"저온 저장, 병내 재발효, 여과·탄산 조절 등은 양조 방식에 따라 선택됩니다. 저장 중 빛과 산소에 의한 품질 저하를 관리합니다.",source:"analytics",paths:["conditioning"]}
+  ];
+  const previous=Object.fromEntries(b.guide.history.map(e=>[e.id,e]));
+  b.guide.history=[
+    {id:"china-grain",title:"중국 미자야 유적의 양조 흔적",date:"약 5,000년 전",type:"고고학",certainty:"잔류물 해석",text:"도구에서 기장·보리 등 곡물의 잔류물이 보고되었으며 연구자는 이를 곡물 발효 음료 제조의 증거로 해석했습니다.",source:"chinaAncient",note:"발명 연대나 현대 스타일의 직접 조상을 뜻하지 않습니다."},
+    {...previous["ancient-grain"],type:"고고학·문헌",certainty:"기록 해석",note:"고대 곡물 음료가 현대 맥주와 같았는지는 확인되지 않았습니다."},
+    {...previous["hops-europe"],type:"원료·교역",certainty:"역사 개설"},
+    {...previous["bavarian-lager"],type:"양조 기술",certainty:"역사 기록",note:"현대 라거 효모의 정확한 교잡 기원은 가설입니다."},
+    {id:"porter-tradition",title:"런던 포터와 지역 스타우트",date:"18~19세기",type:"스타일 발달",certainty:"역사 개설",text:"포터의 전통에서 아일랜드 스타우트가 분화하고 발트해 지역에 영향을 주었습니다. 오늘날 스타일과 당시 레시피는 동일하지 않습니다.",source:"bjcp"},
+    {id:"ipa-export",title:"영국 페일 에일의 인도 수출",date:"18세기 말~19세기",type:"스타일·교역",certainty:"역사 개설",text:"런던의 저장형 페일 에일 수출과 이후 버튼 양조가 영국 IPA의 역사와 연결됩니다. 특정 최초 발명자나 홉만으로 수출이 가능했다는 주장은 단정하지 않습니다.",source:"bjcp"},
+    {...previous["pilsner-1842"],type:"스타일 발달",certainty:"문헌·기관"},
+    {id:"japan-industry",title:"일본의 근대 맥주 양조장",date:"1870~1876년",type:"산업화",certainty:"기관 기록",text:"요코하마 스프링밸리와 삿포로 관영 양조장의 설립은 일본 맥주 산업 성장의 이정표입니다.",source:"japanHistory"},
+    {...previous["yeast-industry"],date:"19세기 후반",type:"양조 기술",certainty:"역사 개설"},
+    {id:"pure-yeast",title:"순수 효모 배양의 생산 적용",date:"1883년",type:"발효 기술",certainty:"기관 기록",text:"칼스버그의 한센이 순수 효모 배양을 생산에 적용했습니다. 라거 자체가 이때 발명된 것은 아닙니다.",source:"hansen"},
+    {id:"munich-helles",title:"뮌헨 헬레스의 등장",date:"1894년",type:"스타일 발달",certainty:"역사 개설",text:"밝은 필스너형 맥주에 대응한 뮌헨의 맥아 중심 라거가 나타났습니다.",source:"bjcp"},
+    {id:"korea-industry",title:"한국의 근대 맥주 산업",date:"1933년",type:"산업화",certainty:"기관·학술 기록",text:"일본 식민지 시기에 조선맥주와 쇼와기린맥주 양조회사가 설립되었습니다.",source:"koreanBrewing"},
+    {id:"tripel-1934",title:"웨스트말 트리펠",date:"1934년",type:"스타일 발달",certainty:"양조장 기록",text:"웨스트말 수도원에서 트리펠 양조가 시작되었다는 자체 기록과 BJCP의 설명이 있습니다.",source:"westmalle"},
+    {id:"craft-1980",title:"미국 크래프트 페일 에일",date:"1970~1980년대",type:"지역적 변형",certainty:"박물관·지침",text:"미국산 홉을 강조하는 페일 에일이 확산되었습니다. 시에라 네바다 페일 에일은 1980년 양조된 대표 사례입니다.",source:"craftHistory"},
+    {id:"hazy-modern",title:"뉴잉글랜드 IPA의 확산",date:"2010년대",type:"스타일 변형",certainty:"역사 개설",text:"미국 뉴잉글랜드의 IPA 변형이 확산되며 과일 계열 홉 향과 부드러운 질감이 강조되었습니다.",source:"bjcp"},
+    {id:"belgium-unesco",title:"벨기에 맥주 문화 등재",date:"2016년",type:"문화유산",certainty:"공식 기록",text:"유네스코 인류무형문화유산 대표목록에 벨기에 맥주 문화가 등재되었습니다.",source:"belgiumCulture"}
+  ];
+  b.historyRelations=b.historyRelations.filter(r=>r.id!=="craft-hops");
+  b.historyRelations.push(
+    {id:"china-grain",all:true,relation:"곡물 발효의 고고학적 배경"},
+    {id:"porter-tradition",styles:["porter","dry-stout","baltic-porter","imperial-stout"],relation:"포터의 발전"},
+    {id:"ipa-export",styles:["english-pale-ale","english-ipa"],relation:"수출 전통"},
+    {id:"japan-industry",styles:["international-lager"],relation:"산업 맥락 (기원 아님)"},
+    {id:"pure-yeast",all:true,relation:"효모 기술"},
+    {id:"munich-helles",styles:["helles","german-pils"],relation:"밝은 라거의 변화"},
+    {id:"korea-industry",styles:["international-lager"],relation:"산업 맥락 (기원 아님)"},
+    {id:"tripel-1934",styles:["tripel"],relation:"스타일 전통"},
+    {id:"craft-1980",styles:["american-pale-ale","american-ipa"],relation:"크래프트 양조"},
+    {id:"hazy-modern",styles:["hazy-ipa","american-ipa"],relation:"현대적 스타일 변형"},
+    {id:"belgium-unesco",styles:["saison","dubbel","tripel","belgian-blond","belgian-dark-strong","lambic","gueuze","kriek","flanders-red","oud-bruin","witbier"],relation:"문화유산 맥락"}
+  );
+  b.sources=[...new Set([...b.sources,"belgiumCulture","japanHistory","koreaHistory","koreanBrewing","sorghum","umqombothi","water","analytics","hopChemistry","flavorFaults","oxidation","labBrewing","maltQuality","sierra","guinness","westmalle","weihenstephan","urquell","chinaAncient","hansen","craftHistory"])];
+})();

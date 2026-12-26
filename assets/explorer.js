@@ -8,7 +8,7 @@ window.AtlasViews = (() => {
     return node;
   };
   const escape = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  function graph(styles, families, groups, selected, openKeys, searching) {
+  function graph(styles, families, groups, selected, openKeys, searching, expanded = false) {
     // Each group occupies a column. Lines run from the root down through
     // families and groups, then along a branch beside the style boxes.
     const columns = [], familySpans = [];
@@ -18,12 +18,15 @@ window.AtlasViews = (() => {
       const start = columns.length;
       groups.forEach(g => {
         const items = members.filter(s => s.group.id === g.id);
-        if (items.length) columns.push({family:f, group:g, items});
+        if (items.length) {
+          const key="group:"+g.id+":"+f.id;
+          columns.push({family:f, group:g, items, key, shown:expanded||searching||openKeys.has(key)?items:[]});
+        }
       });
       familySpans.push({family:f, start, end:columns.length-1});
     });
     const pitch=174, box=156, margin=16, width=Math.max(220,columns.length*pitch+margin*2);
-    const height=260+Math.max(0,...columns.map(c=>c.items.length))*51;
+    const height=260+Math.max(0,...columns.map(c=>c.shown.length))*51;
     const svg=svgEl("svg",{viewBox:"0 0 "+width+" "+height,width,height,role:"group","aria-label":"위에서 아래로 연결된 맥주 분류 트리"});
     const edges=svgEl("g"), nodes=svgEl("g");svg.append(edges,nodes);
     function line(d){edges.append(svgEl("path",{d,class:"graph-edge"}));}
@@ -50,10 +53,11 @@ window.AtlasViews = (() => {
       for(let i=span.start;i<=span.end;i++){
         const c=columns[i], cx=center(i), x=margin+i*pitch;
         line("M "+fx+" "+(familyY+46)+" V 143 H "+cx+" V "+groupY);
-        node(x,groupY,box,46,c.group.name,c.items.length+" styles",c.family.bg,"group:"+c.group.id+":"+c.family.id);
+        node(x,groupY,box,46,c.group.name,c.items.length+"개 · "+(c.shown.length?"펼침":"선택하여 펼침"),c.family.bg,c.key);
         const bus=x-6;
-        line("M "+cx+" "+(groupY+46)+" V 215 H "+bus+" V "+(styleY+(c.items.length-1)*51+20));
-        c.items.forEach((s,j)=>{
+        if(!c.shown.length) continue;
+        line("M "+cx+" "+(groupY+46)+" V 215 H "+bus+" V "+(styleY+(c.shown.length-1)*51+20));
+        c.shown.forEach((s,j)=>{
           const y=styleY+j*51;
           line("M "+bus+" "+(y+20)+" H "+x);
           node(x,y,box,41,s.name,s.flavor,c.family.bg,s.id,true);
@@ -62,11 +66,12 @@ window.AtlasViews = (() => {
     });
     const outer=document.createElement("div");outer.className="graph-view";
     const bar=document.createElement("div");bar.className="graph-tools";
-    const hint=document.createElement("span");hint.textContent="위에서 아래로 탐색 · 스타일 선택";
-    const size=document.createElement("button");size.type="button";size.textContent="원래 크기";size.setAttribute("aria-pressed","false");
+    const hint=document.createElement("span");hint.textContent="계열 필터로 범위를 좁히거나 가로로 이동해 그룹을 선택하세요.";
+    const size=document.createElement("button");size.type="button";size.dataset.graphSize="";size.textContent="원래 크기";size.setAttribute("aria-pressed","false");
     const scroll=document.createElement("div");scroll.className="graph-scroll graph-fit";scroll.append(svg);
     size.onclick=()=>{const natural=scroll.classList.toggle("graph-natural");size.textContent=natural?"화면에 맞추기":"원래 크기";size.setAttribute("aria-pressed",String(natural));};
-    bar.append(hint,size);outer.append(bar,scroll);return outer;
+    const toggle=document.createElement("button");toggle.type="button";toggle.dataset.treeExpand="";toggle.textContent=expanded?"전체 스타일 접기":"전체 스타일 펼치기";toggle.setAttribute("aria-pressed",String(expanded));
+    bar.append(hint,toggle,size);outer.append(bar,scroll);return outer;
   }
   const locations = {
     "독일":[10,51],"체코":[15,49.8],"오스트리아":[14,47.5],"미국":[-100,39],
@@ -80,8 +85,8 @@ window.AtlasViews = (() => {
     const h = w * worldHeight / worldWidth;
     return {x:Math.max(0, Math.min(worldWidth-w, x)), y:Math.max(0, Math.min(worldHeight-h, y)), w, h};
   }
-  function fitRegions(names) {
-    const points = names.map(r => locations[r]).filter(Boolean)
+  function fitRegions(names, anchors = locations) {
+    const points = names.map(r => anchors[r]).filter(Boolean)
       .map(([lon,lat]) => [(lon+180)*2.5, (85-lat)*2.5]);
     if (!points.length) return boundedFrame(0,0,worldWidth);
     const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
@@ -89,7 +94,10 @@ window.AtlasViews = (() => {
     const w=Math.min(worldWidth, Math.max(360, right-left+100, (bottom-top+90)*worldWidth/worldHeight));
     return boundedFrame((left+right-w)/2, (top+bottom-w*worldHeight/worldWidth)/2, w);
   }
-  function map(styles, selected, region) {
+  const aliases = {"영국 계열":"영국","벨기에 계열":"벨기에","발트해 연안":"발트 지역"};
+  const canonical = name => aliases[name] || name;
+  const regionMatches=(style,region,traditions={})=>canonical(style.region)===region || Boolean(traditions[region]?.related?.includes(style.id));
+  function map(styles, selected, region, traditions = {}) {
     const wrap = document.createElement("div"); wrap.className="map-view";
     const svg = svgEl("svg",{viewBox:"0 0 900 410",role:"group","aria-label":"스타일 전통 지역 지도",class:"interactive-map"});
     svg.append(svgEl("rect",{width:900,height:410,fill:"#e2ebeb"}));
@@ -97,16 +105,30 @@ window.AtlasViews = (() => {
       const d = c.rings.map(r => r.map(([x,y],i)=>(i?"L":"M")+x+" "+y).join(" ")+" Z").join(" ");
       svg.append(svgEl("path",{d,fill:"#cbd6c2",stroke:"#edf2e9","stroke-width":.7,"fill-rule":"evenodd"}));
     });
+    const anchors = {...locations, ...Object.fromEntries(Object.entries(traditions).map(([name,r])=>[name,r.point]))};
     const buckets = new Map();
-    styles.forEach(s => {const r = s.region; if(locations[r]) {if(!buckets.has(r)) buckets.set(r,[]); buckets.get(r).push(s);}});
+    styles.forEach(s => {
+      const r=canonical(s.region);
+      if(anchors[r]) {
+        if(!buckets.has(r)) buckets.set(r,[]);
+        buckets.get(r).push(s);
+      }
+    });
+    Object.entries(traditions).forEach(([r,info])=>{
+      const related=styles.filter(s=>info.related?.includes(s.id));
+      if(!related.length)return;
+      const merged=[...new Map([...(buckets.get(r)||[]),...related].map(s=>[s.id,s])).values()];
+      buckets.set(r,merged);
+    });
     buckets.forEach((items,r) => {
-      const [lon,lat] = locations[r], x=(lon+180)*2.5, y=(85-lat)*2.5;
-      const dot = svgEl("circle",{cx:x,cy:y,r:region===r?8:6,fill:region===r?"#214c3e":"#a76d24",stroke:"#fffdf7","stroke-width":2,tabindex:0,role:"button","data-region":r,"aria-label":r+" "+items.length+"개 스타일"});
+      const [lon,lat] = anchors[r], x=(lon+180)*2.5, y=(85-lat)*2.5;
+      const contextOnly=items.every(s=>canonical(s.region)!==r);
+      const dot = svgEl("circle",{cx:x,cy:y,r:region===r?8:6,fill:region===r?"#214c3e":contextOnly?"#fffdf7":"#a76d24",stroke:contextOnly?"#a76d24":"#fffdf7","stroke-width":2,tabindex:0,role:"button","data-region":r,"aria-pressed":String(region===r),"aria-label":r+" "+items.length+"개 관련 스타일"});
       dot.append(svgEl("title",{},r));svg.append(dot);
     });
     const signature = [...buckets.keys()].sort().join("|");
     if (!mapFrame || signature !== mapSignature) {
-      mapSignature = signature; mapFrame = fitRegions([...buckets.keys()]);
+      mapSignature = signature; mapFrame = fitRegions([...buckets.keys()],anchors);
     }
     const tools=document.createElement("div");tools.className="map-tools";
     const scale=document.createElement("span");scale.className="map-scale";scale.setAttribute("aria-live","polite");
@@ -126,7 +148,7 @@ window.AtlasViews = (() => {
     }
     control("−","지도 축소",()=>zoom(1/1.5));
     control("+","지도 확대",()=>zoom(1.5));
-    control("지역 맞춤","표시된 지역을 한 화면에 맞추기",()=>{mapFrame=fitRegions([...buckets.keys()]);update();});
+    control("지역 맞춤","표시된 지역을 한 화면에 맞추기",()=>{mapFrame=fitRegions([...buckets.keys()],anchors);update();});
     control("세계 전체","세계지도 전체 보기",()=>{mapFrame=boundedFrame(0,0,worldWidth);update();});
     tools.append(scale);wrap.append(tools,svg);update();
     svg.addEventListener("wheel",e=>{
@@ -153,14 +175,22 @@ window.AtlasViews = (() => {
     svg.addEventListener("pointercancel",endDrag);
     svg.addEventListener("click",e=>{if(moved){e.stopPropagation();moved=false;}},true);
     const caption = document.createElement("p"); caption.className="map-caption";
-    caption.textContent = "대표 전통 지역을 선택하세요. 실제 생산지는 다를 수 있습니다."; wrap.append(caption);
+    caption.textContent = "● 전통 지역　○ 역사·산업 맥락 · 핀은 지역의 대략적인 위치이며 양조장이나 발상지가 아닙니다."; wrap.append(caption);
     const buttons = document.createElement("div"); buttons.className="region-buttons";
     buckets.forEach((items,r) => {const b=document.createElement("button"); b.type="button"; b.dataset.region=r; b.setAttribute("aria-pressed",String(r===region)); b.textContent=r+" · "+items.length; buttons.append(b);});
     wrap.append(buttons);
     const list = document.createElement("div");list.className="cards-grid";
-    const visible = region ? styles.filter(s=>s.region===region) : styles;
-    list.innerHTML=visible.map(s=>'<button type="button" class="style-card" data-style="'+escape(s.id)+'" aria-pressed="'+(s.id===selected)+'"><strong>'+escape(s.name)+'</strong><small>'+escape(s.en)+'</small></button>').join("");
+    const visible = region ? (buckets.get(region)||[]) : styles;
+    const info=traditions[region];
+    if(info) {
+      const panel=document.createElement("article"); panel.className="map-region-detail";
+      panel.innerHTML='<small>'+escape(region)+'</small><h3>'+escape(info.tradition)+'</h3><p>'+escape(info.text)+'</p><div class="context-sources">'+(info.sources||[]).map(id=>{
+        const source=window.ATLAS.sources[id];return source?'<a href="'+escape(source.url)+'" target="_blank" rel="noopener noreferrer">'+escape(source.name)+' ↗</a>':'';
+      }).join(" · ")+'</div>';
+      wrap.append(panel);
+    }
+    list.innerHTML=visible.map(s=>'<button type="button" class="style-card" data-style="'+escape(s.id)+'" aria-pressed="'+(s.id===selected)+'"><strong>'+escape(s.name)+'</strong><small>'+escape(s.en)+'</small>'+(region&&canonical(s.region)!==region?'<small>관련 전통 · 기원 아님</small>':'')+'</button>').join("");
     wrap.append(list);return wrap;
   }
-  return {graph,map};
+  return {graph,map,regionMatches};
 })();
