@@ -32,8 +32,8 @@
   // The original five representative records are reused by ID, not duplicated.
   function add(p) {
     const old = beer.products.find(x=>x.id===p.id);
-    const {domesticSource,volumeMl,packageType,importer,relatedSources,status="listed",marketNote,styleNote, ...fields}=p;
-    const domestic = {source:domesticSource,checked,status,volumeMl:volumeMl??null,package:packageType??null,importer:importer??null,sources:relatedSources||[],note:marketNote||null};
+    const {domesticSource,volumeMl,packageType,importer,relatedSources,supplyType="imported",status="listed",marketNote,styleNote, ...fields}=p;
+    const domestic = {source:domesticSource,checked,status,supplyType,volumeMl:volumeMl??null,package:packageType??null,importer:importer??null,sources:relatedSources||[],note:marketNote||null};
     if(status==="ending") domestic.endDate="2026-12-31";
     const record = {ibu:null,srm:null,abv:null,checked,...old,...fields,domestic,styleScope:styleNote?"related":"stated",styleNote:styleNote||null};
     if(!record.source) {record.source=domesticSource;record.market="국내 유통 자료 공개값";}
@@ -196,4 +196,99 @@
   retail({id:"gilde-pilsener",ko:"길데 필스너",name:"Gilde Pilsener",style:"german-pils",
     styleNote:"독일 양조장의 필스너 제품을 독일 필스에 연결합니다.",region:"독일",abv:4.9,volumeMl:500,
     packageType:"캔",producer:"Gilde Brauerei",source:gilde}, "2107050002");
+  // Korean-made beers and additional Japanese products, with package-specific catalogue evidence.
+  {
+    const id="cass-fresh", url="https://business.veluga.kr/drink/19965/21292/";
+    const domesticSource=source("kr-"+id,"벨루가 · "+"카스 프레시",url,"국내 제조·유통 카탈로그");
+    add({id:"cass-fresh",ko:"카스 프레시",name:"Cass Fresh",region:"대한민국",producer:"오비맥주",abv:4.5,volumeMl:500,packageType:"병",style:"international-lager",supplyType:"domestic",styleNote:"밝은 라거 제품에 연결한 관련 분류이며 BJCP 세부 스타일 판정은 아닙니다.",domesticSource,
+      image:image("https://cdn.veluga.kr/drinks/19965/pv/main/93b128b455b44e89bfffe62d4b624c4f_%E1%84%8F%E1%85%A1%E1%84%89%E1%85%B3-500ml.png",url,"벨루가",true)});
+  }
+  {
+    const id="hanmac", url="https://business.veluga.kr/drink/19968/21299/";
+    const domesticSource=source("kr-"+id,"벨루가 · "+"한맥",url,"국내 제조·유통 카탈로그");
+    add({id:"hanmac",ko:"한맥",name:"Hanmac",region:"대한민국",producer:"오비맥주",abv:4.6,volumeMl:500,packageType:"캔",style:"international-lager",supplyType:"domestic",styleNote:"밝은 라거 제품에 연결한 관련 분류이며 BJCP 세부 스타일 판정은 아닙니다.",domesticSource,
+      image:image("https://hanmac.ob.co.kr/resources/images/index/ob-hanmac-beer-500ml-can.webp","https://hanmac.ob.co.kr/index.php","한맥 공식 홈페이지",true)});
+  }
+  {
+    const id="terra", url="https://business.veluga.kr/drink/19064/21456/";
+    const domesticSource=source("kr-"+id,"벨루가 · "+"테라",url,"국내 제조·유통 카탈로그");
+    add({id:"terra",ko:"테라",name:"Terra",region:"대한민국",producer:"하이트진로",abv:4.6,volumeMl:330,packageType:"병",style:"international-lager",supplyType:"domestic",styleNote:"밝은 라거 제품에 연결한 관련 분류이며 BJCP 세부 스타일 판정은 아닙니다.",domesticSource,
+      image:image("https://cdn.veluga.kr/files/supplier/228/drinks/%E1%84%90%E1%85%A6%E1%84%85%E1%85%A1%20%E1%84%86%E1%85%A2%E1%86%A8%E1%84%8C%E1%85%AE(TERRA%20BEER)_%E1%84%92%E1%85%A1%E1%84%8B%E1%85%B5%E1%84%90%E1%85%B3%E1%84%8C%E1%85%B5%E1%86%AB%E1%84%85%E1%85%A9(hitejinro).png",url,"벨루가",true)});
+  }
+  {
+    const id="kelly", url="https://business.veluga.kr/drink/25750/32624/";
+    const domesticSource=source("kr-"+id,"벨루가 · "+"켈리",url,"국내 제조·유통 카탈로그");
+    add({id:"kelly",ko:"켈리",name:"Kelly",region:"대한민국",producer:"하이트진로",abv:4.5,volumeMl:330,packageType:"병",style:"international-lager",supplyType:"domestic",styleNote:"밝은 라거 제품에 연결한 관련 분류이며 BJCP 세부 스타일 판정은 아닙니다.",domesticSource,
+      image:image("https://cdn.veluga.kr/drinks/0/main/89886797d77b4ed482faae613c649cd6_%E1%84%8F%E1%85%A6%E1%86%AF%E1%84%85%E1%85%B5.png",url,"벨루가",true)});
+  }
+  {
+    const id="jeju-wit", url="https://business.veluga.kr/drink/19919/21230/";
+    const domesticSource=source("kr-"+id,"벨루가 · "+"제주 위트 에일",url,"국내 제조·유통 카탈로그");
+    add({id:"jeju-wit",ko:"제주 위트 에일",name:"Jeju Wit Ale",region:"대한민국",producer:"제주맥주",abv:5.3,volumeMl:500,packageType:"캔",style:"witbier",supplyType:"domestic",styleNote:"제품의 위트·화이트 에일 표현에 따른 관련 분류이며 세부 양조 방식은 미확인입니다.",domesticSource,
+      image:image("https://cdn.veluga.kr/drinks/0/main/fdda4c667c154e5d9af0d866d7b63494_%E1%84%8C%E1%85%A6%E1%84%8C%E1%85%AE_%E1%84%8B%E1%85%B1%E1%84%90%E1%85%B3%E1%84%8B%E1%85%A6%E1%84%8B%E1%85%B5%E1%86%AF.png",url,"벨루가",true)});
+  }
+  {
+    const id="jeju-pellong", url="https://business.veluga.kr/drink/19917/21226/";
+    const domesticSource=source("kr-"+id,"벨루가 · "+"제주 펠롱 에일",url,"국내 제조·유통 카탈로그");
+    add({id:"jeju-pellong",ko:"제주 펠롱 에일",name:"Jeju Pellong Ale",region:"대한민국",producer:"제주맥주",abv:5.5,volumeMl:500,packageType:"캔",style:"american-pale-ale",supplyType:"domestic",styleNote:"페일 에일 제품에 연결한 관련 분류이며 미국식 세부 스타일은 미확인입니다.",domesticSource,
+      image:image("https://drink-it.s3.ap-northeast-2.amazonaws.com/product/wbm_2311270005_1024.webp","https://worldbeermarket.kr/product/product_view.html?catcode=100000&page=11&prdcode=2311270005&s_order=wdate","월드비어마켓")});
+  }
+  {
+    const id="gangseo-mild-ale", url="https://business.veluga.kr/drink/25884/27558/";
+    const domesticSource=source("kr-"+id,"벨루가 · 강서 마일드 에일",url,"국내 제조·유통 카탈로그");
+    const regional=source("kr-gangseo-regional","강원특별자치도 · 강서 마일드 에일 제품 정보","https://tradesupport.gwd.go.kr/portal/E10000/E10100/productView?prod_seq=534","국내 제품 자료");
+    add({id,ko:"강서 마일드 에일",name:"Gangseo Mild Ale",region:"대한민국",producer:"세븐브로이맥주",
+      abv:4.6,ibu:25,volumeMl:330,packageType:"병",style:"american-pale-ale",supplyType:"domestic",
+      styleNote:"국내 카탈로그의 페일 에일 표현에 따른 관련 분류입니다.",domesticSource,relatedSources:[regional],
+      image:image("https://cdn.veluga.kr/drinks/0/main/da30751add8f472e87a3d74a0bcad34c_%EA%B0%95%EC%84%9C%EB%A7%88%EC%9D%BC%EB%93%9C%EC%97%90%EC%9D%BC.png",url,"벨루가")});
+  }
+  {
+    const id="yebisu", url="https://business.veluga.kr/drink/19899/21203/";
+    const domesticSource=source("kr-"+id,"벨루가 · "+"에비스",url,"국내 유통 카탈로그");
+    add({id:"yebisu",ko:"에비스",name:"Yebisu Beer",region:"일본",producer:"Sapporo Breweries",abv:5,volumeMl:633,packageType:"병",style:"international-lager",supplyType:"imported",styleNote:"밝은 라거 제품에 연결한 관련 분류이며 BJCP 세부 스타일 판정은 아닙니다.",domesticSource,
+      image:image("https://cdn.veluga.kr/drinks/0/main/dc963ef4f5cd45a691cdedcfb8c860dc_yebisu.png",url,"벨루가",true)});
+  }
+  {
+    const id="suntory-premium-malts", url="https://business.veluga.kr/drink/3576/3613/";
+    const domesticSource=source("kr-"+id,"벨루가 · "+"산토리 더 프리미엄 몰츠",url,"국내 유통 카탈로그");
+    add({id:"suntory-premium-malts",ko:"산토리 더 프리미엄 몰츠",name:"Suntory The Premium Malt’s",region:"일본",producer:"Suntory",abv:5.5,volumeMl:334,packageType:"병",style:"international-lager",supplyType:"imported",styleNote:"제조사가 소개하는 필스너 계열에 연결한 관련 분류입니다.",domesticSource,
+      image:image("https://cdn.veluga.kr/files/supplier/103/package_variation/3613.png",url,"벨루가")});
+  }
+  {
+    const id="hitachino-yuzu", url="https://business.veluga.kr/drink/30669/32750/";
+    const domesticSource=source("kr-"+id,"벨루가 · "+"히타치노 네스트 유자 라거",url,"국내 유통 카탈로그");
+    add({id:"hitachino-yuzu",ko:"히타치노 네스트 유자 라거",name:"Hitachino Nest Yuzu Lager",region:"일본",producer:"Kiuchi Brewery",abv:5.5,volumeMl:330,packageType:"병",style:"international-lager",supplyType:"imported",styleNote:"밝은 라거 제품에 연결한 관련 분류이며 BJCP 세부 스타일 판정은 아닙니다.",domesticSource,
+      image:image("https://cdn.veluga.kr/drinks/30669/pv/main/a1b1a631bc684560aa18a9028d1a6740_%E1%84%92%E1%85%B5%E1%84%90%E1%85%A1%E1%84%8E%E1%85%B5%E1%84%82%E1%85%A9_%E1%84%82%E1%85%A6%E1%84%89%E1%85%B3%E1%84%90%E1%85%B3_%E1%84%8B%E1%85%B2%E1%84%8C%E1%85%A1_%E1%84%85%E1%85%A1%E1%84%80%E1%85%A5.png",url,"벨루가",true)});
+  }
+  {
+    const id="hitachino-white", url="https://business.veluga.kr/drink/25882/27556/";
+    const domesticSource=source("kr-"+id,"벨루가 · "+"히타치노 네스트 화이트 에일",url,"국내 유통 카탈로그");
+    add({id:"hitachino-white",ko:"히타치노 네스트 화이트 에일",name:"Hitachino Nest White Ale",region:"일본",producer:"Kiuchi Brewery",abv:5.5,volumeMl:330,packageType:"병",style:"witbier",supplyType:"imported",styleNote:"제품의 위트·화이트 에일 표현에 따른 관련 분류이며 세부 양조 방식은 미확인입니다.",domesticSource,
+      image:image("https://cdn.veluga.kr/drinks/0/main/41aaaf1998704f209a4b43836b0cfe2e_Hitachino_Nest_White_Ale.png",url,"벨루가",true)});
+  }
+  {
+    const url="https://business.veluga.kr/drink/19890/21185/";
+    const domesticSource=source("kr-kloud-draft","벨루가 · 클라우드 생 드래프트",url,"국내 제조·유통 카탈로그");
+    add({id:"kloud-draft",ko:"클라우드 생 드래프트",name:"Kloud 生 Draft",region:"대한민국",producer:"롯데칠성음료",
+      abv:4.5,volumeMl:330,packageType:"병",style:"international-lager",supplyType:"domestic",
+      styleNote:"밝은 라거 제품에 연결한 관련 분류입니다.",domesticSource,
+      image:image("https://cdn.veluga.kr/drinks/0/main/b335a7b0ee064079b851e88ec86afba6_%E1%84%8F%E1%85%B3%E1%86%AF%E1%84%85%E1%85%A1%E1%84%8B%E1%85%AE%E1%84%83%E1%85%B3_%E1%84%89%E1%85%A2%E1%86%BC.png",url,"벨루가",true)});
+  }
+  {
+    const url="https://business.veluga.kr/drink/19822/21104/";
+    const domesticSource=source("kr-asahi-dry-black","벨루가 · 아사히 드라이 블랙",url,"국내 유통 카탈로그");
+    add({id:"asahi-dry-black",ko:"아사히 드라이 블랙",name:"Asahi Super Dry Black",region:"일본",producer:"Asahi Breweries",
+      abv:5.5,volumeMl:500,packageType:"캔",style:"international-dark-lager",supplyType:"imported",
+      styleNote:"다크 라거 표현에 따른 관련 분류입니다.",domesticSource,
+      image:image("https://cdn.veluga.kr/files/supplier/287/drinks/6.%E1%84%8C%E1%85%AE%E1%84%85%E1%85%A9%E1%86%BA%E1%84%83%E1%85%A6%E1%84%8B%E1%85%A1%E1%84%89%E1%85%A1%E1%84%92%E1%85%B5%E1%84%8C%E1%85%AE%E1%84%85%E1%85%B2_%E1%84%8B%E1%85%A1%E1%84%89%E1%85%A1%E1%84%92%E1%85%B5_%E1%84%89%E1%85%AE%E1%84%91%E1%85%A5_%E1%84%83%E1%85%B3%E1%84%85%E1%85%A1%E1%84%8B%E1%85%B5-%E1%84%83%E1%85%B3%E1%84%85%E1%85%A1%E1%84%8B%E1%85%B5_%E1%84%87%E1%85%B3%E1%86%AF%E1%84%85%E1%85%A2%E1%86%A8.png",url,"벨루가",true)});
+  }
+  {
+    const domesticSource=source("kr-kirin-local","연합뉴스 · 기린 이치방 국내 캔 생산","https://www.yna.co.kr/amp/view/AKR20261009032500030","국내 생산 보도");
+    const catalogue=source("kr-kirin-catalogue","벨루가 · 기린 이치방 500mL 캔","https://business.veluga.kr/drink/5344/5517/","국내 유통 카탈로그");
+    add({id:"kirin-ichiban-local",ko:"기린 이치방 시보리",name:"Kirin Ichiban",region:"대한민국",brandCountry:"일본",
+      producer:"하이트진로",volumeMl:500,packageType:"캔",style:"international-lager",supplyType:"domestic",
+      styleNote:"밝은 라거 제품에 연결한 관련 분류입니다.",domesticSource,relatedSources:[catalogue],
+      marketNote:"일본 브랜드의 국내 라이선스 생산 캔입니다. 일본산 수입품도 유통될 수 있습니다. 국내 생산품 도수는 별도 확인이 필요합니다.",
+      image:image("https://cdn.veluga.kr/files/supplier/143/drinks/%EA%B8%B0%EB%A6%B0%20%EC%9D%B4%EC%B9%98%EB%B0%A9(Kirin%20Ichiban)-%EC%BA%94(500mL).png","https://business.veluga.kr/drink/5344/5517/","벨루가",true)});
+  }
 })();

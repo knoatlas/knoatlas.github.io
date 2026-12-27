@@ -96,6 +96,8 @@ for(const p of domestic){
   const d=p.domestic;
   ok(p.ko&&p.region&&p.name&&/^[a-z0-9-]+$/.test(p.id),"Incomplete domestic product "+p.id);
   ok(["listed","ending"].includes(d.status)&&/^\d{4}-\d{2}-\d{2}$/.test(d.checked),"Invalid domestic evidence "+p.id);
+  ok(["domestic","imported"].includes(d.supplyType),"Invalid supply type "+p.id);
+  if(d.supplyType==="domestic")ok(p.region==="대한민국"&&p.producer&&!d.importer,"Invalid local producer "+p.id);
   ok(d.volumeMl===null||Number.isFinite(d.volumeMl)&&d.volumeMl>0,"Invalid package volume "+p.id);
   ok(d.status!=="ending"||/^\d{4}-\d{2}-\d{2}$/.test(d.endDate),"Missing end date "+p.id);
   ok(p.styleScope==="stated"||p.styleScope==="related"&&p.styleNote,"Missing style relationship scope "+p.id);
@@ -125,6 +127,10 @@ ok(BeerProducts.filter({q:"라구니타스"}).some(p=>p.id==="lagunitas-ipa"),"K
 ok(BeerProducts.filter({q:"필스너우르켈"}).some(p=>p.id==="pilsner-urquell"),"Korean spacing search");
 ok(BeerProducts.filter({q:"Erdinger Weissbier"}).some(p=>p.id==="erdinger-weissbier"),"German name search");
 ok(BeerProducts.filter({country:"베트남"}).length===5,"Vietnam catalogue");
+ok(BeerProducts.filter({supply:"domestic"}).length>=9,"Korean production catalogue");
+ok(BeerProducts.filter({country:"일본",supply:"imported"}).length>=7,"Japanese imports catalogue");
+ok(BeerProducts.filter({q:"일본",supply:"domestic"}).some(p=>p.id==="kirin-ichiban-local"),"Licensed Japanese brand search");
+ok(!BeerProducts.detail(BeerProducts.products.find(p=>p.id==="cass-fresh")).includes("수입사"),"Local beer must not show importer");
 ok(BeerProducts.filter({country:"독일",group:"wheat"}).every(p=>p.region==="독일"&&p.classification.group==="wheat"),"Combined filters");
 ok(BeerProducts.filter({style:"weissbier"}).length===domestic.filter(p=>p.style==="weissbier").length,"Style filter");
 ok(BeerProducts.filter({status:"ending"}).length===domestic.filter(p=>p.domestic.status==="ending").length,"Status filter");
@@ -137,7 +143,7 @@ for(const entries of [scripts,productScripts]){
 ok(productScripts.indexOf("data/beer-products.js")>productScripts.indexOf("data/beer.js")&&productScripts.indexOf("assets/products.js")>productScripts.indexOf("data/beer-products.js"),"Incorrect product script order");
 for(const path of productScripts)new Function(readText(path));
 ok(markup.includes('href="products.html"'),"Catalogue navigation missing");
-for(const id of ["catalog-view","product-detail-view","product-search","country-filter","group-filter","style-filter","status-filter","group-by","catalog-results","reset-products"])ok(productHTML.includes('id="'+id+'"'),"Missing product HTML target "+id);
+for(const id of ["catalog-view","product-detail-view","product-search","country-filter","supply-filter","group-filter","style-filter","status-filter","group-by","catalog-results","reset-products"])ok(productHTML.includes('id="'+id+'"'),"Missing product HTML target "+id);
 for(const refs of Object.values(b.styleSources))for(const id of refs)source(id,"style evidence");
 for(const id of ["explore","results","detail","process-guide","history-guide","flavor-guide","style-relations-guide","quality-guide","comparison-guide","source-list"])ok(markup.includes('id="'+id+'"'),"Missing HTML target "+id);
 const productDocsPath="Docs/주종별/맥주/09-국내-수입-제품.md";
@@ -266,6 +272,9 @@ controls["reset-products"].onclick();
 ok(location.search===""&&controls["catalog-results"].innerHTML.includes("corona-extra"),"Reset clears persisted filters");
 controls["product-search"].value="필스너우르켈";controls["product-search"].events.input();
 ok(current.searchParams.get("q")==="필스너우르켈"&&controls["catalog-results"].innerHTML.includes("pilsner-urquell")&&!controls["catalog-results"].innerHTML.includes("corona-extra"),"Search updates query and list");
+controls["reset-products"].onclick();
+controls["supply-filter"].value="domestic";controls["supply-filter"].events.change();
+ok(current.searchParams.get("supply")==="domestic"&&controls["catalog-results"].innerHTML.includes("cass-fresh")&&!controls["catalog-results"].innerHTML.includes("corona-extra"),"Supply filter updates query and list");
 history.replaceState(null,"",current.origin+current.pathname+"#not-a-real-product");browserEvents.hashchange();
 ok(controls["product-detail-view"].innerHTML.includes("제품을 찾을 수 없습니다"),"Unknown direct detail route");
 controls["back-to-catalog"].onclick();ok(!controls["catalog-view"].hidden,"Unknown route returns to catalogue");

@@ -64,5 +64,19 @@ window.BEER_IMAGE_CACHE = {
   "https://cdn.veluga.kr/files/supplier/16/package_variation/487.png": "assets/beer-images/schlenkerla-rauchbier-marzen.png",
   "https://cdn.veluga.kr/files/supplier/6/drinks/19967_Layer_4.png": "assets/beer-images/schneider-aventinus-eisbock.png",
   "https://drink-it.s3.ap-northeast-2.amazonaws.com/product/wbm_2108020006_1024.webp": "assets/beer-images/koestritzer-schwarzbier.webp",
-  "https://drink-it.s3.ap-northeast-2.amazonaws.com/product/wbm_2107050002_1024.webp": "assets/beer-images/gilde-pilsener.webp"
+  "https://drink-it.s3.ap-northeast-2.amazonaws.com/product/wbm_2107050002_1024.webp": "assets/beer-images/gilde-pilsener.webp",
+  "https://cdn.veluga.kr/drinks/19965/pv/main/93b128b455b44e89bfffe62d4b624c4f_%E1%84%8F%E1%85%A1%E1%84%89%E1%85%B3-500ml.png": "assets/beer-images/cass-fresh.png",
+  "https://hanmac.ob.co.kr/resources/images/index/ob-hanmac-beer-500ml-can.webp": "assets/beer-images/hanmac.webp",
+  "https://cdn.veluga.kr/files/supplier/228/drinks/%E1%84%90%E1%85%A6%E1%84%85%E1%85%A1%20%E1%84%86%E1%85%A2%E1%86%A8%E1%84%8C%E1%85%AE(TERRA%20BEER)_%E1%84%92%E1%85%A1%E1%84%8B%E1%85%B5%E1%84%90%E1%85%B3%E1%84%8C%E1%85%B5%E1%86%AB%E1%84%85%E1%85%A9(hitejinro).png": "assets/beer-images/terra.png",
+  "https://cdn.veluga.kr/drinks/0/main/89886797d77b4ed482faae613c649cd6_%E1%84%8F%E1%85%A6%E1%86%AF%E1%84%85%E1%85%B5.png": "assets/beer-images/kelly.png",
+  "https://cdn.veluga.kr/drinks/0/main/fdda4c667c154e5d9af0d866d7b63494_%E1%84%8C%E1%85%A6%E1%84%8C%E1%85%AE_%E1%84%8B%E1%85%B1%E1%84%90%E1%85%B3%E1%84%8B%E1%85%A6%E1%84%8B%E1%85%B5%E1%86%AF.png": "assets/beer-images/jeju-wit.png",
+  "https://drink-it.s3.ap-northeast-2.amazonaws.com/product/wbm_2311270005_1024.webp": "assets/beer-images/jeju-pellong.webp",
+  "https://cdn.veluga.kr/drinks/0/main/da30751add8f472e87a3d74a0bcad34c_%EA%B0%95%EC%84%9C%EB%A7%88%EC%9D%BC%EB%93%9C%EC%97%90%EC%9D%BC.png": "assets/beer-images/gangseo-mild-ale.png",
+  "https://cdn.veluga.kr/drinks/0/main/dc963ef4f5cd45a691cdedcfb8c860dc_yebisu.png": "assets/beer-images/yebisu.png",
+  "https://cdn.veluga.kr/files/supplier/103/package_variation/3613.png": "assets/beer-images/suntory-premium-malts.png",
+  "https://cdn.veluga.kr/drinks/30669/pv/main/a1b1a631bc684560aa18a9028d1a6740_%E1%84%92%E1%85%B5%E1%84%90%E1%85%A1%E1%84%8E%E1%85%B5%E1%84%82%E1%85%A9_%E1%84%82%E1%85%A6%E1%84%89%E1%85%B3%E1%84%90%E1%85%B3_%E1%84%8B%E1%85%B2%E1%84%8C%E1%85%A1_%E1%84%85%E1%85%A1%E1%84%80%E1%85%A5.png": "assets/beer-images/hitachino-yuzu.png",
+  "https://cdn.veluga.kr/drinks/0/main/41aaaf1998704f209a4b43836b0cfe2e_Hitachino_Nest_White_Ale.png": "assets/beer-images/hitachino-white.png",
+  "https://cdn.veluga.kr/drinks/0/main/b335a7b0ee064079b851e88ec86afba6_%E1%84%8F%E1%85%B3%E1%86%AF%E1%84%85%E1%85%A1%E1%84%8B%E1%85%AE%E1%84%83%E1%85%B3_%E1%84%89%E1%85%A2%E1%86%BC.png": "assets/beer-images/kloud-draft.png",
+  "https://cdn.veluga.kr/files/supplier/287/drinks/6.%E1%84%8C%E1%85%AE%E1%84%85%E1%85%A9%E1%86%BA%E1%84%83%E1%85%A6%E1%84%8B%E1%85%A1%E1%84%89%E1%85%A1%E1%84%92%E1%85%B5%E1%84%8C%E1%85%AE%E1%84%85%E1%85%B2_%E1%84%8B%E1%85%A1%E1%84%89%E1%85%A1%E1%84%92%E1%85%B5_%E1%84%89%E1%85%AE%E1%84%91%E1%85%A5_%E1%84%83%E1%85%B3%E1%84%85%E1%85%A1%E1%84%8B%E1%85%B5-%E1%84%83%E1%85%B3%E1%84%85%E1%85%A1%E1%84%8B%E1%85%B5_%E1%84%87%E1%85%B3%E1%86%AF%E1%84%85%E1%85%A2%E1%86%A8.png": "assets/beer-images/asahi-dry-black.png",
+  "https://cdn.veluga.kr/files/supplier/143/drinks/%EA%B8%B0%EB%A6%B0%20%EC%9D%B4%EC%B9%98%EB%B0%A9(Kirin%20Ichiban)-%EC%BA%94(500mL).png": "assets/beer-images/kirin-ichiban-local.png"
 };

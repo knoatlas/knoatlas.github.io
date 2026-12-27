@@ -11,7 +11,7 @@
 .catalog-stats span{font-size:12px;color:var(--muted)}
 .catalog-tools{margin:24px 0 18px;padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .catalog-tools .search-box{height:47px}
-.product-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-top:13px}
+.product-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-top:13px}
 .product-filters label,.catalog-resultbar label{font-size:12px;font-weight:650;color:var(--muted)}
 .product-filters select,.catalog-resultbar select{display:block;width:100%;color:var(--ink);padding:8px 30px 8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:13px;margin-top:4px}
 .catalog-reset,.back-to-catalog{background:transparent;border:1px solid var(--line);border-radius:9px;padding:8px 14px;font-size:13px;font-weight:650;white-space:nowrap}
