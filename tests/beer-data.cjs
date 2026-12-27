@@ -4,7 +4,7 @@ const vm = fs ? require("node:vm") : null;
 const readText = path => fs ? fs.readFileSync(path, "utf8") : readFile(path);
 const report = typeof print === "function" ? print : console.log;
 globalThis.window = globalThis;
-for (const path of ["data/atlas.js","data/beer.js","assets/world.js","assets/beer-insights.js","assets/explorer.js"]) {
+for (const path of ["data/atlas.js","data/beer.js","data/beer-products.js","assets/products.js","assets/world.js","assets/beer-insights.js","assets/explorer.js"]) {
   if (vm) vm.runInThisContext(readText(path), {filename:path});
   else load(path);
 }
@@ -20,7 +20,7 @@ function unique(items,label) {ok(new Set(items).size===items.length,"Duplicate "
 const styles=b.groups.flatMap(group=>group.styles.map(([id,name,en,description,region,flavor])=>({id,name,en,description,region,flavor,group,family:b.familyOverrides?.[id]||group.family})));
 const byId=Object.fromEntries(styles.map(s=>[s.id,s]));
 const styleIds=new Set(styles.map(s=>s.id)), familyIds=new Set(b.families.map(f=>f.id)), groupIds=new Set(b.groups.map(g=>g.id));
-const sourceIds=new Set(b.sources);
+const sourceIds=new Set([...b.sources,...Object.keys(window.ATLAS.productSources)]);
 const ids=(items,set,label)=>{for(const id of items||[])ok(set.has(id),label+" invalid: "+id);};
 const source=(id,label)=>ok(Boolean(registry[id]&&sourceIds.has(id)),label+" missing source: "+id);
 function checkRefs(value,label) {
@@ -79,10 +79,54 @@ for(const r of b.historyRelations){ids([r.id],eventIds,"history event");ids(r.st
 ok(b.historyRelations.length===eventIds.size,"Unlinked event");
 for(const p of b.flavorPaths){ok(p.title&&p.nodes.length===3&&p.nodes.every(n=>n.length===3&&n.every(Boolean))&&p.styles.length&&p.sources.length,"Incomplete path "+p.id);ids(p.styles,styleIds,"path "+p.id);unique(p.styles,"path styles "+p.id);}
 for(const p of b.guide.process){ok(p.title&&p.short&&p.text,"Incomplete process "+p.id);ids(p.paths,pathIds,"process path "+p.id);}
-for(const p of b.products){ids([p.style],styleIds,"product "+p.id);ok(/^\d{4}-\d{2}-\d{2}$/.test(p.checked)&&p.name&&p.market&&p.flavor,"Incomplete product "+p.id);for(const k of ["abv","ibu","srm","ebu","ebc"])if(k in p)ok(p[k]===null||Number.isFinite(p[k])&&p[k]>=0,"Invalid product "+p.id+" "+k);}
+for(const p of b.products){ids([p.style],styleIds,"product "+p.id);ok(/^\d{4}-\d{2}-\d{2}$/.test(p.checked)&&p.name&&p.market&&(p.domestic||p.flavor),"Incomplete product "+p.id);for(const k of ["abv","ibu","srm","ebu","ebc"])if(k in p)ok(p[k]===null||Number.isFinite(p[k])&&p[k]>=0,"Invalid product "+p.id+" "+k);}
 checkRefs(b,"beer");
+for(const [id,s] of Object.entries(window.ATLAS.productSources)){
+  ok(s.name&&s.url.startsWith("https://")&&s.kind&&/^\d{4}-\d{2}-\d{2}$/.test(s.checked),"Incomplete product source "+id);
+  ok(!b.sources.includes(id),"Product source duplicated in style research registry "+id);
+}
+const domestic=b.products.filter(p=>p.domestic);
+for(const p of domestic){
+  const d=p.domestic;
+  ok(p.ko&&p.region&&p.name&&/^[a-z0-9-]+$/.test(p.id),"Incomplete domestic product "+p.id);
+  ok(["listed","ending"].includes(d.status)&&/^\d{4}-\d{2}-\d{2}$/.test(d.checked),"Invalid domestic evidence "+p.id);
+  ok(d.volumeMl===null||Number.isFinite(d.volumeMl)&&d.volumeMl>0,"Invalid package volume "+p.id);
+  ok(d.status!=="ending"||/^\d{4}-\d{2}-\d{2}$/.test(d.endDate),"Missing end date "+p.id);
+  ok(p.styleScope==="stated"||p.styleScope==="related"&&p.styleNote,"Missing style relationship scope "+p.id);
+  ok(p.abv===null||p.abv<=100,"Invalid ABV "+p.id);
+  ok(p.image&&p.image.url.startsWith("https://")&&p.image.creditUrl.startsWith("https://")&&p.image.creditName,"Image credit missing "+p.id);
+  const item=BeerProducts.products.find(x=>x.id===p.id);
+  const card=BeerProducts.card(item),detail=BeerProducts.detail(item);
+  ok(card.includes(p.ko)&&card.includes('href="#'+p.id+'"')&&card.includes("product-tag"),"Card information/link missing "+p.id);
+  ok(detail.includes("index.html#style/"+p.style)&&detail.includes("제품 사양")&&detail.indexOf("제품 사양")<detail.indexOf("원료 · 풍미 · 설명"),"Detail information order or backlink missing "+p.id);
+  ok(detail.includes(registry[d.source].url.replace(/&/g,"&amp;"))&&detail.includes(p.image.creditName.replace(/&/g,"&amp;")),"Detail provenance missing "+p.id);
+  ok(!detail.includes("undefined")&&!detail.includes("NaN"),"Invalid detail markup "+p.id);
+  const styleHTML=BeerInsights.detail(b,byId[p.style],byId);
+  ok(styleHTML.includes("products.html?style="+p.style),"Missing style to product catalogue link "+p.id);
+}
+ok(BeerProducts.products.length===domestic.length,"Product catalogue includes unverified imports");
+ok(BeerProducts.filter({q:"Lagunitas"}).some(p=>p.id==="lagunitas-ipa"),"English search");
+ok(BeerProducts.filter({q:"라구니타스"}).some(p=>p.id==="lagunitas-ipa"),"Korean search");
+ok(BeerProducts.filter({q:"필스너우르켈"}).some(p=>p.id==="pilsner-urquell"),"Korean spacing search");
+ok(BeerProducts.filter({q:"Erdinger Weissbier"}).some(p=>p.id==="erdinger-weissbier"),"German name search");
+ok(BeerProducts.filter({country:"베트남"}).length===5,"Vietnam catalogue");
+ok(BeerProducts.filter({country:"독일",group:"wheat"}).every(p=>p.region==="독일"&&p.classification.group==="wheat"),"Combined filters");
+ok(BeerProducts.filter({style:"weissbier"}).length===domestic.filter(p=>p.style==="weissbier").length,"Style filter");
+ok(BeerProducts.filter({status:"ending"}).length===domestic.filter(p=>p.domestic.status==="ending").length,"Status filter");
+for(const mode of ["all","group","style","country"])ok(BeerProducts.group(BeerProducts.filter(),mode).flatMap(g=>g.items).length===domestic.length,"Grouping loses products "+mode);
+const productHTML=readText("products.html"), productScripts=[...productHTML.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]);
+ok(productScripts.indexOf("data/beer-products.js")>productScripts.indexOf("data/beer.js")&&productScripts.indexOf("assets/products.js")>productScripts.indexOf("data/beer-products.js"),"Incorrect product script order");
+for(const path of productScripts)new Function(readText(path));
+ok(markup.includes('href="products.html"'),"Catalogue navigation missing");
+for(const id of ["catalog-view","product-detail-view","product-search","country-filter","group-filter","style-filter","status-filter","group-by","catalog-results","reset-products"])ok(productHTML.includes('id="'+id+'"'),"Missing product HTML target "+id);
 for(const refs of Object.values(b.styleSources))for(const id of refs)source(id,"style evidence");
 for(const id of ["explore","results","detail","process-guide","history-guide","flavor-guide","style-relations-guide","quality-guide","comparison-guide","source-list"])ok(markup.includes('id="'+id+'"'),"Missing HTML target "+id);
+const productDocsPath="Docs/주종별/맥주/09-국내-수입-제품.md";
+let productDocs=null;try{productDocs=readText(productDocsPath);}catch{}
+if(productDocs){
+  for(const p of domestic)ok(productDocs.includes(p.ko+" ("+p.name+")"),"Missing local catalogue doc product "+p.id);
+  for(const [id,s] of Object.entries(window.ATLAS.productSources))ok(productDocs.includes("**["+id+"]**")&&productDocs.includes(s.url),"Missing local catalogue source "+id);
+}
 const docsPath="Docs/09-출처와-검증.md";
 let docs=null;try{docs=readText(docsPath);}catch{} // Private Docs directory is not required in a public checkout.
 for(const id of b.sources){
@@ -163,4 +207,45 @@ click({target:{closest:()=>({dataset:{pathJump:"smoke"}})}});ok(flavor.innerHTML
 const relationView=holders["style-relations-guide"];
 ok(relationView.innerHTML.includes("아메리칸 IPA")&&relationView.innerHTML.includes("역사적 관계"),"Style relationship explorer");
 click({target:{closest:()=>({dataset:{relationStyle:"german-pils"}})}});ok(relationView.innerHTML.includes("뉴질랜드 필스너"),"Follow style relationship");
-report(JSON.stringify({checks,styles:styles.length,measurements:Object.keys(b.measurements).length,relations:b.styleRelations.length,regions:Object.keys(b.regions).length,events:b.guide.history.length,process:b.guide.process.length,paths:b.flavorPaths.length,products:b.products.length,sources:b.sources.length,localDocsChecked:!!docs}));
+// Product navigation with a minimal browser-history double (not a layout test).
+class QueryDouble {
+  constructor(q=""){this.entries=new Map(String(q).replace(/^\?/,"").split("&").filter(Boolean).map(v=>v.split("=").map(decodeURIComponent)));}
+  get(k){return this.entries.get(k)??null;} has(k){return this.entries.has(k);}
+  set(k,v){this.entries.set(k,v);} delete(k){this.entries.delete(k);}
+  toString(){return [...this.entries].map(([k,v])=>encodeURIComponent(k)+"="+encodeURIComponent(v)).join("&");}
+}
+class URLDouble {
+  constructor(url){const m=String(url).match(/^(https?:\/\/[^/]+)?([^?#]*)(\?[^#]*)?(#.*)?$/);this.origin=m[1]||"https://atlas.example";this.pathname=m[2];this.searchParams=new QueryDouble(m[3]);this.hash=m[4]||"";}
+  get search(){const q=this.searchParams.toString();return q?"?"+q:"";}
+  get href(){return this.origin+this.pathname+this.search+this.hash;}
+}
+globalThis.URL=URLDouble;globalThis.URLSearchParams=QueryDouble;
+let current=new URLDouble("https://atlas.example/products.html?country="+encodeURIComponent("독일")+"&style=weissbier");
+globalThis.location={get href(){return current.href;},get hash(){return current.hash;},get search(){return current.search;},get pathname(){return current.pathname;}};
+const browserEvents={},stack=[];
+globalThis.addEventListener=(event,fn)=>{browserEvents[event]=fn;};
+globalThis.scrollY=0;globalThis.scrollTo=(_,y)=>{globalThis.scrollY=y;};
+const setRoute=target=>{current=new URLDouble(typeof target==="string"?(target.startsWith("#")?current.origin+current.pathname+current.search+target:target):target.href);};
+globalThis.history={state:null,replaceState(state,_,target){this.state=state;setRoute(target);},pushState(state,_,target){stack.push([this.state,current.href]);this.state=state;setRoute(target);},back(){const prev=stack.pop();if(!prev)return;this.state=prev[0];setRoute(prev[1]);browserEvents.popstate?.();browserEvents.hashchange?.();}};
+class CatalogueControl{
+  constructor(id){this.id=id;this.hidden=id==="product-detail-view";this.value=id==="group-by"?"group":"";this.innerHTML="";this.events={};this.options=[{outerHTML:'<option value="">전체</option>'}];}
+  addEventListener(k,fn){this.events[k]=fn;} querySelectorAll(){return [];} focus(){this.focused=true;}
+}
+const controls={};document.getElementById=id=>controls[id]||=(new CatalogueControl(id));
+BeerProducts.mount();
+ok(controls["country-filter"].value==="독일"&&controls["style-filter"].value==="weissbier","Query restores catalogue filters");
+ok(controls["catalog-results"].innerHTML.includes("weihenstephan-wheat")&&!controls["catalog-results"].innerHTML.includes("corona-extra"),"Catalogue initial filtered list");
+const cardLink={getAttribute:()=>"#weihenstephan-wheat",focus(){this.focused=true;}};
+globalThis.scrollY=321;controls["catalog-results"].events.click({target:{closest:()=>cardLink},button:0,preventDefault(){}});
+ok(location.hash==="#weihenstephan-wheat"&&controls["catalog-view"].hidden&&!controls["product-detail-view"].hidden,"Catalogue opens detail route");
+ok(controls["product-detail-view"].innerHTML.includes("바이엔슈테판 헤페바이스비어")&&document.title.includes("바이엔슈테판"),"Detail renders selected product");
+controls["back-to-catalog"].onclick();
+ok(location.hash===""&&!controls["catalog-view"].hidden&&controls["product-detail-view"].hidden&&scrollY===321&&cardLink.focused,"Return preserves filtered list and scroll");
+controls["reset-products"].onclick();
+ok(location.search===""&&controls["catalog-results"].innerHTML.includes("corona-extra"),"Reset clears persisted filters");
+controls["product-search"].value="필스너우르켈";controls["product-search"].events.input();
+ok(current.searchParams.get("q")==="필스너우르켈"&&controls["catalog-results"].innerHTML.includes("pilsner-urquell")&&!controls["catalog-results"].innerHTML.includes("corona-extra"),"Search updates query and list");
+history.replaceState(null,"",current.origin+current.pathname+"#not-a-real-product");browserEvents.hashchange();
+ok(controls["product-detail-view"].innerHTML.includes("제품을 찾을 수 없습니다"),"Unknown direct detail route");
+controls["back-to-catalog"].onclick();ok(!controls["catalog-view"].hidden,"Unknown route returns to catalogue");
+report(JSON.stringify({checks,styles:styles.length,measurements:Object.keys(b.measurements).length,relations:b.styleRelations.length,regions:Object.keys(b.regions).length,events:b.guide.history.length,process:b.guide.process.length,paths:b.flavorPaths.length,products:b.products.length,domesticProducts:domestic.length,productCountries:new Set(domestic.map(p=>p.region)).size,productStyles:new Set(domestic.map(p=>p.style)).size,productSources:Object.keys(window.ATLAS.productSources).length,sources:b.sources.length,localDocsChecked:!!docs,localProductDocsChecked:!!productDocs}));

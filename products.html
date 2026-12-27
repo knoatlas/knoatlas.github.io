@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="KnoAtlas의 국내 수입 맥주 제품 아틀라스. 생산국, 스타일 및 공개 제품 사양을 탐색합니다.">
+  <title>KnoAtlas · 수입 맥주 제품</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/products.css">
+  <script defer src="data/atlas.js"></script>
+  <script defer src="data/beer.js"></script>
+  <script defer src="data/beer-products.js"></script>
+  <script defer src="assets/products.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html#atlas" aria-label="KnoAtlas 홈"><img src="assets/mark.svg" width="34" height="34" alt=""><span>KnoAtlas<span class="brand-dot">.</span></span></a>
+      <nav aria-label="주요 메뉴">
+        <a href="index.html#atlas">아틀라스</a>
+        <a href="index.html#explore">분류 탐색</a>
+        <a href="index.html#guide">제조·역사</a>
+        <a href="index.html#relationships">풍미 관계</a>
+        <a href="index.html#compare">비교</a>
+        <a href="products.html" class="nav-active" aria-current="page">제품</a>
+        <a href="index.html#references">출처</a>
+      </nav>
+      <span class="header-label"><span class="status-dot"></span> Knowledge Atlas</span>
+    </div>
+  </header>
+  <main class="product-main">
+    <section id="catalog-view" aria-labelledby="catalog-title">
+      <div class="catalog-intro">
+        <div class="eyebrow"><span class="eyebrow-line"></span> BEER / PRODUCTS</div>
+        <h1 id="catalog-title">국내 수입 맥주</h1>
+        <p>국내 유통 자료가 확인된 수입 맥주를 생산국과 양조 스타일별로 탐색하세요.</p>
+        <div class="catalog-stats" id="catalog-stats"></div>
+      </div>
+      <div class="catalog-tools">
+        <label class="search-box"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="product-search" type="search" placeholder="제품명, 영문명, 생산국, 스타일 검색" aria-label="제품 검색"></label>
+        <div class="product-filters">
+          <label>생산국<select id="country-filter"><option value="">모든 국가</option></select></label>
+          <label>분류<select id="group-filter"><option value="">모든 분류</option></select></label>
+          <label>스타일<select id="style-filter"><option value="">모든 스타일</option></select></label>
+          <label>유통 상태<select id="status-filter"><option value="">전체 상태</option><option value="listed">유통 자료 확인</option><option value="ending">기존 공급 종료 예정</option></select></label>
+          <button id="reset-products" type="button" class="catalog-reset">초기화</button>
+        </div>
+      </div>
+      <div class="catalog-resultbar">
+        <p id="product-count" role="status" aria-live="polite"></p>
+        <label>묶어 보기 <select id="group-by"><option value="group">분류별</option><option value="style">스타일별</option><option value="country">생산국별</option><option value="all">전체 나열</option></select></label>
+      </div>
+      <div id="catalog-results"></div>
+      <p class="catalog-footnote">국내 유통 자료 확인은 현재 매장 재고 또는 전국 판매를 보증하지 않습니다. 생산국·용량은 확인한 수입 규격 기준입니다. 이미지가 해외 포장일 경우 참고 이미지로 표시합니다. 수치 미공개 항목은 미확인으로 남깁니다.</p>
+    </section>
+    <section id="product-detail-view" hidden aria-label="제품 상세 정보"></section>
+    <noscript><p class="empty">제품 목록을 표시하려면 자바스크립트를 활성화하세요.</p></noscript>
+  </main>
+  <footer><span>KnoAtlas.</span><small>Mapping knowledge across disciplines.</small></footer>
+</body>
+</html>

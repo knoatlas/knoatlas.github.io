@@ -294,3 +294,12 @@ nav a{white-space:nowrap}
 
 .graph-scroll.graph-natural{max-height:570px}
 @media(max-width:760px){.graph-scroll.graph-natural{max-height:440px}}
+
+/* Catalogue navigation and compact product links. */
+.hero-products{background:var(--surface);color:var(--green);margin-left:6px;border:1px solid #b8c7aa;box-shadow:none}
+.hero-products:hover{background:#f0f3e9}
+.header-inner nav a{white-space:nowrap;flex-shrink:0}
+@media(min-width:761px) and (max-width:1150px){.header-label{display:none}.header-inner nav{gap:15px}}
+.product-example a.product-example-link{display:block;font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.product-example .product-example-en{display:block;color:var(--muted);font-size:11px}
+.product-list-link{display:inline-block;color:var(--green);font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-top:8px}

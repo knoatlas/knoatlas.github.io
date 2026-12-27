@@ -681,3 +681,17 @@ window.ATLAS_DATA.beer.products = [
   );
   b.sources=[...new Set([...b.sources,"belgiumCulture","japanHistory","koreaHistory","koreanBrewing","sorghum","umqombothi","water","analytics","hopChemistry","flavorFaults","oxidation","labBrewing","maltQuality","sierra","guinness","westmalle","weihenstephan","urquell","chinaAncient","hansen","craftHistory"])];
 })();
+
+// Catalogue expansion, reviewed 2026-12-27. These are style guidelines, not product measurements.
+(() => {
+  const b=window.ATLAS_DATA.beer;
+  b.groups.find(g=>g.id==="belgian").styles.push(["belgian-golden-strong","벨지안 골든 스트롱 에일","Belgian Golden Strong Ale","밝은 색과 높은 발효도, 과일·향신료 계열 향을 가진 강한 벨기에식 에일입니다.","벨기에","배, 사과, 향신료"]);
+  b.groups.find(g=>g.id==="amber-lager").styles.push(["czech-dark-lager","체코 다크 라거","Czech Dark Lager","풍부한 맥아 풍미와 체코식 홉의 균형을 보여 주는 어두운 라거입니다.","체코","빵, 캐러멜, 볶은 맥아"]);
+  b.groups.find(g=>g.id==="amber-lager").styles.push(["international-dark-lager","인터내셔널 다크 라거","International Dark Lager","밝은 인터내셔널 라거를 어둡게 변형한 넓은 범주로, 볶은 맛과 홉의 쓴맛은 비교적 절제됩니다.","다지역","맥아, 캐러멜, 가벼운 볶은 향"]);
+  b.bjcpReferences["international-dark-lager"]={code:"2C",url:"https://www.bjcp.org/style/2021/2/",scope:"exact"};
+  b.measurements["international-dark-lager"]={abv:[4.2,6],ibu:[8,20],srm:[14,30],checked:"2026-12-27"};
+  b.bjcpReferences["belgian-golden-strong"]={code:"25C",url:"https://styles.bjcp.org/bjcp-2021-beer/25/25c-belgian-golden-strong-ale",scope:"exact"};
+  b.bjcpReferences["czech-dark-lager"]={code:"3D",url:"https://www.bjcp.org/style/2021/3/",scope:"exact"};
+  b.measurements["belgian-golden-strong"]={abv:[7.5,10.5],ibu:[22,35],srm:[3,6],checked:"2026-12-27"};
+  b.measurements["czech-dark-lager"]={abv:[4.4,5.8],ibu:[18,34],srm:[17,35],checked:"2026-12-27"};
+})();

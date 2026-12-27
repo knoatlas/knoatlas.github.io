@@ -18,15 +18,18 @@ window.BeerInsights = (() => {
     const m=data.measurements?.[s.id];
     return '<div class="metric-summary">'+
       [["ABV",m?.abv,"%"],["IBU",m?.ibu,""],["SRM",m?.srm,""]].map(([label,value,suffix])=>'<div><small>'+label+'</small><strong>'+esc(range(value,suffix))+'</strong></div>').join("")+
-      '</div><p class="metric-note">'+(m?'BJCP 2021 · 스타일 범위'+(m.scope?' · '+esc(m.scope):'')+' · '+esc(data.measurementsReviewed||""):'별도 검증된 수치 범위 없음 · 제품 수치로 대체하지 않음')+'</p>';
+      '</div><p class="metric-note">'+(m?'BJCP 2021 · 스타일 범위'+(m.scope?' · '+esc(m.scope):'')+' · '+esc(m.checked||data.measurementsReviewed||""):'별도 검증된 수치 범위 없음 · 제품 수치로 대체하지 않음')+'</p>';
   }
   function productCards(data,id) {
     const products=(data.products||[]).filter(p=>p.style===id);
-    if (!products.length) return '<p class="metric-note">제조사 수치를 확인한 대표 제품 미등록</p>';
-    return products.map(p=>'<article class="product-example"><strong>'+esc(p.name)+'</strong><small>'+esc(p.region)+' · '+esc(p.market)+'</small>'+
+    if (!products.length) return '<p class="metric-note">제품 자료 미등록</p>';
+    const domestic=products.filter(p=>p.domestic);
+    const visible=[...domestic.slice(0,3),...products.filter(p=>!p.domestic)];
+    return visible.map(p=>'<article class="product-example">'+(p.domestic?'<a class="product-example-link" href="products.html#'+esc(p.id)+'">'+esc(p.ko)+' ↗</a><span class="product-example-en">'+esc(p.name)+'</span>':'<strong>'+esc(p.name)+'</strong>')+'<small>'+esc(p.region)+' · '+esc(p.domestic?(p.domestic.status==="ending"?"기존 공급 종료 예정":"국내 유통 자료 확인"):"국내 유통 미확인")+(p.styleScope==="related"?" · 관련 분류":"")+'</small>'+
       '<dl><div><dt>ABV</dt><dd>'+esc(p.abv==null?"미확인":p.abv+"%")+'</dd></div><div><dt>IBU</dt><dd>'+esc(p.ibu??"미확인")+'</dd></div><div><dt>SRM</dt><dd>'+esc(p.srm??"미확인")+'</dd></div>'+
       (p.ebc==null?"":'<div><dt>EBC</dt><dd>'+esc(p.ebc)+'</dd></div>')+(p.ebu==null?"":'<div><dt>EBU</dt><dd>'+esc(p.ebu)+'</dd></div>')+
-      '</dl><p>'+esc(p.flavor)+'</p><small>'+sourceLink(p.source,"제조사 원문")+' · '+esc(p.checked)+'</small></article>').join("");
+      '</dl>'+(p.flavor?'<p>'+esc(p.flavor)+'</p>':'')+'<small>'+sourceLink(p.source,"수치·특성 출처")+' · '+esc(p.checked)+'</small></article>').join("")+
+      (domestic.length?'<a class="product-list-link" href="products.html?style='+esc(id)+'">국내 유통 제품 '+domestic.length+'개 보기 ↗</a>':'');
   }
   function relations(data,s,byId,explore=false) {
     const edges=(data.styleRelations||[]).filter(r=>r.from===s.id||r.to===s.id);
@@ -47,7 +50,7 @@ window.BeerInsights = (() => {
       '<h4>스타일 관계</h4>'+
       relations(data,s,byId)+
       '<h4>원료·공정·풍미 연결</h4>'+(paths.length?'<div class="insight-actions">'+paths.map(p=>'<button type="button" class="insight-chip" data-path-jump="'+esc(p.id)+'">'+esc(p.title)+'</button>').join("")+'</div>':'<p class="metric-note">별도 검증된 연결 미등록</p>')+
-      '<h4>대표 제품 · 제조사 공개값</h4>'+productCards(data,s.id)+'</section>';
+      '<h4>대표 제품 · 공개값</h4>'+productCards(data,s.id)+'</section>';
   }
   function mount({data,styles,byId,openStyle,relatedTo,closeDrawer}) {
     const $=id=>document.getElementById(id);
