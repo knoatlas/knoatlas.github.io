@@ -4,7 +4,7 @@ const vm = fs ? require("node:vm") : null;
 const readText = path => fs ? fs.readFileSync(path, "utf8") : readFile(path);
 const report = typeof print === "function" ? print : console.log;
 globalThis.window = globalThis;
-for (const path of ["data/atlas.js","data/beer.js","data/beer-products.js","assets/products.js","assets/world.js","assets/beer-insights.js","assets/explorer.js"]) {
+for (const path of ["data/atlas.js","data/beer.js","data/beer-image-cache.js","data/beer-products.js","assets/products.js","assets/world.js","assets/beer-insights.js","assets/explorer.js"]) {
   if (vm) vm.runInThisContext(readText(path), {filename:path});
   else load(path);
 }
@@ -51,7 +51,9 @@ for(const s of styles){
   const ref=b.bjcpReferences[s.id], m=b.measurements[s.id];
   ok(ref||b.styleSources[s.id]?.length,"Missing style evidence "+s.id);
   if(m){
-    ok(ref&&ref.scope!=="related","Related source used as exact range "+s.id);
+    if(m.guideline){
+      ok(m.guideline.name&&m.guideline.section&&m.guideline.url.startsWith("https://"),"Incomplete alternate guideline "+s.id);
+    } else ok(ref&&ref.scope!=="related","Related source used as exact range "+s.id);
     for(const k of ["abv","ibu","srm"]){
       const r=m[k];ok(Array.isArray(r)&&r.length===2&&r.every(Number.isFinite)&&r[0]>=0&&r[0]<=r[1],s.id+" invalid "+k);
     }
@@ -86,6 +88,10 @@ for(const [id,s] of Object.entries(window.ATLAS.productSources)){
   ok(!b.sources.includes(id),"Product source duplicated in style research registry "+id);
 }
 const domestic=b.products.filter(p=>p.domestic);
+function isHttps(value){
+  if(typeof URL==="undefined")return /^https:\/\/[^/\s]+(?:\/[^\s]*)?$/.test(value);
+  try{return new URL(value).protocol==="https:";}catch{return false;}
+}
 for(const p of domestic){
   const d=p.domestic;
   ok(p.ko&&p.region&&p.name&&/^[a-z0-9-]+$/.test(p.id),"Incomplete domestic product "+p.id);
@@ -94,7 +100,9 @@ for(const p of domestic){
   ok(d.status!=="ending"||/^\d{4}-\d{2}-\d{2}$/.test(d.endDate),"Missing end date "+p.id);
   ok(p.styleScope==="stated"||p.styleScope==="related"&&p.styleNote,"Missing style relationship scope "+p.id);
   ok(p.abv===null||p.abv<=100,"Invalid ABV "+p.id);
-  ok(p.image&&p.image.url.startsWith("https://")&&p.image.creditUrl.startsWith("https://")&&p.image.creditName,"Image credit missing "+p.id);
+  ok(p.image&&isHttps(p.image.sourceUrl)&&isHttps(p.image.creditUrl)&&p.image.creditName,"Image URL or credit missing "+p.id);
+  ok(/^assets\/beer-images\/[a-z0-9-]+\.(jpg|png|webp|gif)$/.test(p.image.url)&&p.image.url===window.BEER_IMAGE_CACHE[p.image.sourceUrl],"Local image mapping missing "+p.id);
+  ok(fs?fs.statSync(p.image.url).isFile():Boolean(readFile(p.image.url,"binary")),"Local image missing "+p.id);
   const item=BeerProducts.products.find(x=>x.id===p.id);
   const card=BeerProducts.card(item),detail=BeerProducts.detail(item);
   ok(card.includes(p.ko)&&card.includes('href="#'+p.id+'"')&&card.includes("product-tag"),"Card information/link missing "+p.id);
@@ -103,6 +111,13 @@ for(const p of domestic){
   ok(!detail.includes("undefined")&&!detail.includes("NaN"),"Invalid detail markup "+p.id);
   const styleHTML=BeerInsights.detail(b,byId[p.style],byId);
   ok(styleHTML.includes("products.html?style="+p.style),"Missing style to product catalogue link "+p.id);
+}
+ok(Object.keys(window.BEER_IMAGE_CACHE).length===new Set(domestic.map(p=>p.image.sourceUrl)).size,"Unused or missing image cache keys");
+if(fs){
+  const referenced=new Set(domestic.map(p=>p.image.url));
+  for(const filename of fs.readdirSync("assets/beer-images").filter(name=>/\.(jpg|png|webp|gif)$/.test(name))){
+    ok(referenced.has("assets/beer-images/"+filename),"Unreferenced image "+filename);
+  }
 }
 ok(BeerProducts.products.length===domestic.length,"Product catalogue includes unverified imports");
 ok(BeerProducts.filter({q:"Lagunitas"}).some(p=>p.id==="lagunitas-ipa"),"English search");
@@ -115,6 +130,10 @@ ok(BeerProducts.filter({style:"weissbier"}).length===domestic.filter(p=>p.style=
 ok(BeerProducts.filter({status:"ending"}).length===domestic.filter(p=>p.domestic.status==="ending").length,"Status filter");
 for(const mode of ["all","group","style","country"])ok(BeerProducts.group(BeerProducts.filter(),mode).flatMap(g=>g.items).length===domestic.length,"Grouping loses products "+mode);
 const productHTML=readText("products.html"), productScripts=[...productHTML.matchAll(/<script defer src="([^"]+)"/g)].map(m=>m[1]);
+for(const entries of [scripts,productScripts]){
+  const cacheIndex=entries.indexOf("data/beer-image-cache.js");
+  ok(cacheIndex>=0&&cacheIndex<entries.indexOf("data/beer-products.js"),"Incorrect image cache script order");
+}
 ok(productScripts.indexOf("data/beer-products.js")>productScripts.indexOf("data/beer.js")&&productScripts.indexOf("assets/products.js")>productScripts.indexOf("data/beer-products.js"),"Incorrect product script order");
 for(const path of productScripts)new Function(readText(path));
 ok(markup.includes('href="products.html"'),"Catalogue navigation missing");
@@ -141,8 +160,10 @@ for(const id of b.sources){
 }
 for(const s of styles){
   const html=BeerInsights.detail(b,s,byId);
+  const measurement=b.measurements[s.id];
   ok(html.includes("스타일 지침 수치")&&!html.includes("undefined")&&!html.includes("NaN"),"Bad style HTML "+s.id);
-  ok(!b.measurements[s.id]?html.includes("별도 검증된 수치 범위 없음"):html.includes("BJCP 2021"),"Wrong range display "+s.id);
+  ok(!measurement?html.includes("별도 검증된 수치 범위 없음"):html.includes((measurement.guideline?.name||"BJCP 2021")+" · 스타일 범위"),"Wrong range display "+s.id);
+  if(measurement?.guideline)ok(html.includes(measurement.guideline.url)&&html.includes(measurement.guideline.section),"Alternate guideline link missing "+s.id);
 }
 // Small DOM double: test tree and map node construction, not browser layout.
 class Element {

@@ -508,7 +508,9 @@ window.ATLAS_DATA.beer.measurements = {
     "english-pale-ale":ref("11 · British Bitter","11","related"),
     "wild-ale":ref("28 · American Wild Ale","28","related")
   });
-  for (const id of ["bitter","west-coast-ipa","black-ipa","belgian-ipa","kriek"]) beer.bjcpReferences[id].scope="related";
+  for (const id of ["bitter","west-coast-ipa","kriek"]) beer.bjcpReferences[id].scope="related";
+  beer.bjcpReferences["black-ipa"]=ref("21B · Black IPA","21/21b-specialty-ipa#specialty-ipa-black-ipa");
+  beer.bjcpReferences["belgian-ipa"]=ref("21B · Belgian IPA","21/21b-specialty-ipa#specialty-ipa-belgian-ipa");
   const others = beer.context.fermentation;
   others.other={title:"발효 방식이 다양한 전통",text:"이 분류는 양조 효모와 온도의 조합이 다양하거나, 하나의 발효 계열로 한정하기 어려운 경우입니다.",sources:["bjcp"]};
   Object.assign(beer.context.overrides,{
@@ -577,7 +579,7 @@ window.ATLAS_DATA.beer.flavorPaths = [
     ["원료","맥아·볶은 곡물","맥아의 종류와 가열 정도가 색과 향의 바탕을 만듭니다."],
     ["공정","건조·로스팅","가열 중 마이야르 반응 등으로 색과 향 성분이 달라집니다."],
     ["풍미","토스트 · 커피 · 코코아","실제 커피나 코코아가 첨가되었다는 뜻은 아닙니다."]
-  ],styles:["dunkel","porter","dry-stout","schwarzbier","imperial-stout"],sources:["maltQuality","labBrewing","bjcp"]},
+  ],styles:["dunkel","porter","dry-stout","schwarzbier","imperial-stout","czech-dark-lager","international-dark-lager","sweet-stout","black-ipa","baltic-porter"],sources:["maltQuality","labBrewing","bjcp"]},
   {id:"malt-sugar",title:"당화·발효도와 바디",nodes:[
     ["원료","곡물 전분","맥아 효소는 전분을 당으로 변환하는 데 기여합니다."],
     ["공정","당화와 발효","당화 조건과 효모의 당 이용 능력은 발효 후 잔류 추출물에 영향을 줍니다."],
@@ -592,12 +594,12 @@ window.ATLAS_DATA.beer.flavorPaths = [
     ["원료","홉의 휘발성 향 성분","품종에 따라 감귤·솔·열대과일 등을 연상시키는 성분 구성이 다릅니다."],
     ["공정","후반 첨가·드라이 호핑","끓임 후 또는 발효 중 첨가로 향 추출과 변환 양상이 달라집니다."],
     ["풍미","감귤 · 열대과일 · 솔","헤이지 IPA의 경우 곡물과 홉 성분은 탁도 및 질감에도 연관됩니다. 향만으로 품종을 확정할 수 없습니다."]
-  ],styles:["american-pale-ale","american-ipa","hazy-ipa","nz-pilsner"],sources:["analytics","hopChemistry","bjcp"]},
+  ],styles:["american-pale-ale","american-ipa","hazy-ipa","nz-pilsner","west-coast-ipa","session-ipa"],sources:["analytics","hopChemistry","bjcp","ba"]},
   {id:"yeast-ester",title:"효모의 에스터와 페놀",nodes:[
     ["원료","효모·발효 전구체","효모 균주에 따라 만들어지는 향 성분이 달라집니다."],
     ["공정","알코올 발효","균주와 온도 등 조건은 에스터와 페놀의 생성에 영향을 미칩니다."],
     ["풍미","바나나 · 정향 · 배","이소아밀 아세테이트는 바나나 향, 일부 페놀은 정향 향과 연결됩니다. 과일 첨가와 구분합니다."]
-  ],styles:["weissbier","weizenbock","roggenbier","tripel","sahti"],sources:["flavorFaults","bjcp"]},
+  ],styles:["weissbier","weizenbock","roggenbier","tripel","sahti","dunkles-weissbier","belgian-ipa","belgian-golden-strong"],sources:["flavorFaults","bjcp"]},
   {id:"water-ions",title:"양조수의 미네랄과 감각 균형",nodes:[
     ["원료","칼슘 · 황산염 · 염화물","알칼리도와 미네랄 구성은 양조수의 중요한 속성입니다."],
     ["공정","당화 pH·양조수 조정","칼슘 등은 당화 pH와 효소 활성에 관여합니다."],
@@ -607,7 +609,7 @@ window.ATLAS_DATA.beer.flavorPaths = [
     ["원료","효모 · 유산균","여러 미생물 또는 환경에서 유입된 미생물이 관여할 수 있습니다."],
     ["공정","산 생성·발효·숙성","젖산 발효와 알코올 발효는 서로 다른 경로이며 순서는 전통마다 다릅니다."],
     ["풍미","산미 · 숙성 향","산미의 강도와 향은 미생물 구성과 숙성 조건에 따라 다릅니다."]
-  ],styles:["lambic","gueuze","gose","berliner-weisse","flanders-red","umqombothi"],sources:["microbes","bjcp","sorghum"]},
+  ],styles:["lambic","gueuze","gose","berliner-weisse","flanders-red","umqombothi","oud-bruin","kriek"],sources:["microbes","bjcp","sorghum"]},
   {id:"smoke",title:"훈연 원료와 연기 향",nodes:[
     ["원료","훈연 맥아","훈연에 노출된 맥아에서 연기 향 성분이 생길 수 있습니다."],
     ["공정","훈연·당화","훈연은 발효 유형이 아니라 맥아 처리 방식입니다."],
@@ -617,7 +619,27 @@ window.ATLAS_DATA.beer.flavorPaths = [
     ["원료","발효된 맥주 · 효모","발효 후에도 효모와 향미 성분은 변화할 수 있습니다."],
     ["공정","저온 저장·병내 재발효","저온 저장과 병내 재발효는 서로 다른 숙성 방식입니다."],
     ["풍미","깔끔함 · 탄산감","저온 저장은 침전에, 병내 재발효는 자연 탄산 형성에 기여할 수 있습니다."]
-  ],styles:["kolsch","altbier","helles","gueuze","tripel","australian-sparkling"],sources:["process","bjcp"]}
+  ],styles:["kolsch","altbier","helles","gueuze","tripel","australian-sparkling","biere-de-garde"],sources:["process","bjcp"]},
+  {id:"toasty-malt",title:"뮌헨·비엔나 맥아와 빵 향",nodes:[
+    ["원료","뮌헨·비엔나 맥아","메르첸과 둔클레스 복에는 뮌헨 맥아가 흔히 쓰이고, 비엔나 라거에는 비엔나 맥아가 대표적입니다."],
+    ["공정","맥아 건조와 당화","색과 향이 다른 맥아를 배합해 당화합니다. 전통 메르첸에서는 맥아의 풍미를 더하는 디콕션 당화도 사용합니다."],
+    ["풍미","빵 껍질 · 토스트","고소한 빵 향에서 진한 토스트 향까지 맥아의 조합과 양조 방식에 따라 달라집니다."]
+  ],styles:["vienna-lager","marzen","bock","doppelbock"],sources:["maltQuality","bjcp"]},
+  {id:"oats-texture",title:"귀리와 스타우트의 질감",nodes:[
+    ["원료","귀리","오트밀 스타우트는 어두운 맥아와 함께 귀리를 사용합니다."],
+    ["공정","곡물과 함께 당화","귀리를 맥아와 함께 당화하며 배합 비율에 따라 최종 질감이 달라집니다."],
+    ["풍미","매끄러운 질감","귀리가 들어가면 바디가 더 충만하고 부드럽게 느껴질 수 있습니다. 볶은 곡물의 풍미도 함께 남습니다."]
+  ],styles:["oatmeal-stout"],sources:["bjcp"]},
+  {id:"fruit-lambic",title:"체리와 람빅의 숙성",nodes:[
+    ["원료","람빅과 신맛이 강한 체리","크릭은 체리를 더하는 람빅 전통입니다."],
+    ["공정","과실 침출과 발효","숙성되는 람빅에 체리를 더하면 색과 향 성분이 우러나고 과일의 당이 발효됩니다."],
+    ["풍미","체리 향과 산미","람빅의 산미에 체리의 향과 색이 더해집니다. 제품마다 단맛과 산미의 균형이 다릅니다."]
+  ],styles:["kriek"],sources:["bjcp"]},
+  {id:"ice-concentration",title:"냉동 농축과 아이스복",nodes:[
+    ["원료","숙성한 복 계열 맥주","복 계열의 풍부한 맥아 풍미가 바탕이 됩니다."],
+    ["공정","부분 냉동 후 얼음 제거","맥주를 부분적으로 얼리고 얼음 일부를 분리해 남은 액체를 농축합니다."],
+    ["풍미","진한 맥아와 두터운 질감","알코올과 맥아 풍미가 짙어지고 빵이나 말린 과일을 연상시키는 향이 나타날 수 있습니다."]
+  ],styles:["eisbock"],sources:["bjcp"]}
 ];
 
 window.ATLAS_DATA.beer.quality = [
@@ -640,11 +662,11 @@ window.ATLAS_DATA.beer.products = [
   const b=window.ATLAS_DATA.beer;
   b.guide.process=[
     {id:"malting",title:"제맥",short:"맥아",text:"곡물을 발아시켜 효소를 확보하고 건조합니다. 가열 방식은 색과 향에 영향을 줍니다.",source:"labBrewing",paths:["malt-roast"]},
-    {id:"mashing",title:"분쇄·당화",short:"당이 든 혼합물",text:"효소가 전분을 발효 가능한 당과 다른 추출물로 바꿉니다. 물의 알칼리도와 당화 조건이 영향을 줍니다.",source:"labBrewing",paths:["malt-sugar","water-ions"]},
+    {id:"mashing",title:"분쇄·당화",short:"당이 든 혼합물",text:"효소가 전분을 발효 가능한 당과 다른 추출물로 바꿉니다. 물의 알칼리도와 당화 조건이 영향을 줍니다.",source:"labBrewing",paths:["malt-sugar","water-ions","toasty-malt","oats-texture"]},
     {id:"lautering",title:"맥즙 분리",short:"맥즙",text:"일반적인 현대 양조에서는 고형물과 당이 든 액체를 분리합니다.",source:"process",paths:["malt-sugar"]},
     {id:"boiling",title:"끓임·홉 첨가",short:"홉 맥즙",text:"끓임은 홉의 쓴맛 성분 형성과 단백질 응집 등에 관여합니다. 사흐티처럼 끓이지 않는 전통도 있습니다.",source:"hopChemistry",paths:["hop-bitter","hop-aroma"]},
     {id:"fermentation",title:"냉각·발효",short:"발효 맥주",text:"효모가 맥즙의 당을 에탄올과 이산화탄소로 바꾸며 향 성분을 만듭니다. 일부 스타일은 유산균도 관여합니다.",source:"microbes",paths:["yeast-ester","mixed-acid","hop-aroma"]},
-    {id:"conditioning",title:"숙성·포장",short:"완성 맥주",text:"저온 저장, 병내 재발효, 여과·탄산 조절 등은 양조 방식에 따라 선택됩니다. 저장 중 빛과 산소에 의한 품질 저하를 관리합니다.",source:"analytics",paths:["conditioning"]}
+    {id:"conditioning",title:"숙성·포장",short:"완성 맥주",text:"저온 저장, 병내 재발효, 여과·탄산 조절 등은 양조 방식에 따라 선택됩니다. 저장 중 빛과 산소에 의한 품질 저하를 관리합니다.",source:"analytics",paths:["conditioning","fruit-lambic","ice-concentration"]}
   ];
   const previous=Object.fromEntries(b.guide.history.map(e=>[e.id,e]));
   b.guide.history=[
@@ -694,4 +716,16 @@ window.ATLAS_DATA.beer.products = [
   b.bjcpReferences["czech-dark-lager"]={code:"3D",url:"https://www.bjcp.org/style/2021/3/",scope:"exact"};
   b.measurements["belgian-golden-strong"]={abv:[7.5,10.5],ibu:[22,35],srm:[3,6],checked:"2026-12-27"};
   b.measurements["czech-dark-lager"]={abv:[4.4,5.8],ibu:[18,34],srm:[17,35],checked:"2026-12-27"};
+  const ba2026="https://cdn.brewersassociation.org/wp-content/uploads/2025/12/12085737/2026_BA_Beer_Style_Guidelines.pdf";
+  const baRef=(section,page)=>({name:"Brewers Association 2026",section,url:ba2026+"#page="+page});
+  Object.assign(b.measurements,{
+    "black-ipa":{abv:[5.5,9],ibu:[50,90],srm:[25,40],checked:"2026-12-27"},
+    "belgian-ipa":{abv:[6.2,9.5],ibu:[50,100],srm:[5,8],checked:"2026-12-27"},
+    "english-pale-ale":{abv:[4.4,5.3],ibu:[20,40],srm:[5,12],checked:"2026-12-27",
+      guideline:baRef("Classic English-Style Pale Ale",12)},
+    "session-ipa":{abv:[0.5,5],ibu:[20,55],srm:[3,12],checked:"2026-12-27",
+      guideline:baRef("Session India Pale Ale",17)},
+    "west-coast-ipa":{abv:[6.3,7.5],ibu:[50,75],srm:[2,6],checked:"2026-12-27",
+      guideline:baRef("West Coast-Style India Pale Ale",20)}
+  });
 })();

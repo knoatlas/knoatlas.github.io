@@ -16,6 +16,8 @@
   const photo = (code,ext="webp") => ext==="webp"?"https://drink-it.s3.ap-northeast-2.amazonaws.com/product/wbm_"+code+"_1024.webp":"https://worldbeermarket.kr/userfiles/prdimg/"+code+"_M."+ext;
   const wbmImage = (id,code,ext) => image(photo(code,ext),registry[id].url,"월드비어마켓");
   const ending = source("kr-ae-ending","뉴스1 · 에이이브랜드코리아 수입·유통 종료 보도","https://www.news1.kr/industry/distribution/6332431","유통 변경 보도");
+  const endingFollowup = source("kr-ae-ending-followup","뉴스1 · 필스너 우르켈과 코젤 공급 종료 후속 보도","https://www.news1.kr/industry/distribution/6353159","유통 변경 보도");
+  const endingNote = "기존 수입사는 2026년 12월 31일 공급 종료 예정입니다. 2026년 12월 27일 확인 기준 후속 수입사와 재고는 미확인입니다.";
   const heineken = source("kr-heineken-portfolio","하이네켄코리아 · 국내 브랜드 포트폴리오","https://www.heineken.com/kr/ko/%EC%9A%B0%EB%A6%AC%EC%9D%98-%EC%9D%B4%EC%95%BC%EA%B8%B0/%ED%95%98%EC%9D%B4%EB%84%A4%EC%BC%84%EC%BD%94%EB%A6%AC%EC%95%84","국내 수입사");
   const paulanerImport = source("kr-paulaner-import","파울라너 · 한국 공식 유통사 변경 발표","https://www.prnewswire.com/kr/news-releases/uD30CuC6B8uB77CuB108u002Cu002DuD55CuAD6Du002DuACF5uC2DDu002DuC720uD1B5uC0ACu002DuD558uC774uB124uCF04u002DuCF54uB9ACuC544uB85Cu002DuBCC0uACBD-302625772.html","수입사 공식 발표");
   const mz = source("kr-mz","매일홀딩스 · 엠즈베버리지 브랜드","https://maeilholdings.com/group/business3.jsp","국내 수입사");
@@ -46,10 +48,10 @@
     retail({style:"international-lager",styleNote:"제품의 페일 라거·필스너 표현에 근거한 관련 분류이며 BJCP 세부 스타일 판정은 아닙니다.",...p},code,ext);
   }
   const pu=source("kr-pilsner-urquell","GS SHOP · 필스너 우르켈 수입 표시","https://m.gsshop.com/prd/prd.gs?mseq=424243-6&prdid=1000767138","국내 상품 표시");
-  add({id:"pilsner-urquell",ko:"필스너 우르켈",domesticSource:pu,volumeMl:330,packageType:"캔",importer:"에이이브랜드코리아",status:"ending",relatedSources:[ending],marketNote:"기존 수입사의 공급 종료 예정(2026-12-31). 이후 수입사 및 재고 여부 미확인.",image:image("https://www.prazdroj.cz/cospospohzeg/uploads/2016/03/Asset__2-1080x1080.png",window.ATLAS.sources.urquell.url,"Plzeňský Prazdroj",true)});
+  add({id:"pilsner-urquell",ko:"필스너 우르켈",domesticSource:pu,volumeMl:330,packageType:"캔",importer:"에이이브랜드코리아",status:"ending",relatedSources:[ending,endingFollowup],marketNote:endingNote,image:image("https://www.prazdroj.cz/cospospohzeg/uploads/2016/03/Asset__2-1080x1080.png",window.ATLAS.sources.urquell.url,"Plzeňský Prazdroj",true)});
   const sierra=source("kr-sierra-pale","GS SHOP · 시에라 네바다 페일 에일 수입 표시","https://m.gsshop.com/prd/prd.gs?ispre=Y&mseq=424304-10&prdid=1057427417&rank=10","국내 상품 표시");
   add({id:"sierra-pale",ko:"시에라 네바다 페일 에일",domesticSource:sierra,volumeMl:355,packageType:"병",importer:"에이티엘코리아",image:image("https://asset.m-gs.kr/prod/1057427417/1/550",registry[sierra].url,"GS SHOP")});
-  retail({id:"guinness-draught",ko:"기네스 드래프트",volumeMl:440,packageType:"캔"},"2011160010","jpg");
+  retail({id:"guinness-draught",ko:"기네스 드래프트",volumeMl:440,packageType:"캔"},"2011160010");
   retail({id:"weihenstephan-wheat",ko:"바이엔슈테판 헤페바이스비어",volumeMl:330,packageType:"병"},"2209280063");
   const vitus=source("kr-vitus-label","GS SHOP · 바이엔슈테판 비투스 수입 표시","https://m.gsshop.com/prd/prd.gs?ispre=Y&mseq=424304-78&prdid=1052713898&rank=78","국내 상품 표시");
   const vitusProd=producer("prod-vitus","Weihenstephaner · Vitus","https://www.weihenstephaner.de/en/our-beers/vitus-1");
@@ -60,13 +62,13 @@
   const tsingtao=source("kr-tsingtao-label","GS SHOP · 칭따오 수입 표시","https://m.gsshop.com/prd/prd.gs?prdid=1000841240","국내 상품 표시");
   pale({id:"tsingtao-lager",ko:"칭따오 라거",name:"Tsingtao Lager",region:"중국",abv:4.7,volumeMl:500,packageType:"캔",relatedSources:[tsingtao],importer:"비어케이",marketNote:"수입원은 동일 제품의 330mL 표시 자료에서도 확인했습니다."},"2011190108");
   const ts1903=source("kr-tsingtao-1903-launch","이데일리 · 칭따오 1903 국내 출시","https://www.edaily.co.kr/News/Read?newsId=03004486642170888","국내 출시 보도");
-  pale({id:"tsingtao-1903",ko:"칭따오 1903",name:"Tsingtao 1903",region:"중국",abv:5,volumeMl:500,packageType:"캔",relatedSources:[ts1903]},"2506050002","png");
-  retail({id:"tsingtao-wheat",ko:"칭따오 밀맥주",name:"Tsingtao Wheat Beer",style:"witbier",styleNote:"국내 유통 자료의 밀맥주·위트비어 표현에 따른 관련 분류이며 세부 양조 방식은 미확인입니다.",region:"중국",abv:4.7,volumeMl:500,packageType:"캔"},"2101060026","jpg");
-  retail({id:"kozel-dark",ko:"코젤 다크",name:"Velkopopovický Kozel Dark",style:"czech-dark-lager",styleNote:"체코산 다크 라거로 연결하며 제품 도수는 BJCP 3D 범위보다 낮습니다.",region:"체코",abv:3.8,volumeMl:500,packageType:"캔",importer:"에이이브랜드코리아",status:"ending",relatedSources:[ending],marketNote:"기존 수입사의 공급 종료 예정(2026-12-31). 이후 수입사·재고 미확인."},"2011190083");
+  pale({id:"tsingtao-1903",ko:"칭따오 1903",name:"Tsingtao 1903",region:"중국",abv:5,volumeMl:500,packageType:"캔",relatedSources:[ts1903]},"2506050002");
+  retail({id:"tsingtao-wheat",ko:"칭따오 밀맥주",name:"Tsingtao Wheat Beer",style:"witbier",styleNote:"국내 유통 자료의 밀맥주·위트비어 표현에 따른 관련 분류이며 세부 양조 방식은 미확인입니다.",region:"중국",abv:4.7,volumeMl:500,packageType:"캔"},"2101060026");
+  retail({id:"kozel-dark",ko:"코젤 다크",name:"Velkopopovický Kozel Dark",style:"czech-dark-lager",styleNote:"체코산 다크 라거로 연결하며 제품 도수는 BJCP 3D 범위보다 낮습니다.",region:"체코",abv:3.8,volumeMl:500,packageType:"캔",importer:"에이이브랜드코리아",status:"ending",relatedSources:[ending,endingFollowup],marketNote:endingNote},"2011190083");
   const pw=producer("prod-paulaner-weiss","Paulaner · Weissbier","https://www.paulaner.com/our-products/weissbier");
   retail({id:"paulaner-weiss",ko:"파울라너 헤페바이스비어",name:"Paulaner Hefe-Weißbier",style:"weissbier",region:"독일",abv:5.5,volumeMl:500,packageType:"캔",importer:"하이네켄코리아",relatedSources:[paulanerImport],source:pw,ingredients:"밀맥아, 보리맥아, 홉, 효모, 물",image:image("https://cdn.paulaner.de/media/pages/en/our-products/weissbier/modules/weissbier-intro/a42dd5863e-1761744408/bottle-int-1000x1550-hwbn.png",registry[pw].url,"Paulaner",true)},"2011170005");
   const pd=producer("prod-paulaner-dunkel","Paulaner · Weissbier Dunkel","https://www.paulaner.com/our-products/weissbier-dunkel");
-  retail({id:"paulaner-dunkel",ko:"파울라너 둔켈 바이스비어",name:"Paulaner Hefe-Weißbier Dunkel",style:"dunkles-weissbier",region:"독일",abv:5.3,volumeMl:500,packageType:"캔",importer:"하이네켄코리아",relatedSources:[paulanerImport],source:pd,ingredients:"밀맥아, 보리맥아, 헤르쿨레스 홉"},"2107120001","jpg");
+  retail({id:"paulaner-dunkel",ko:"파울라너 둔켈 바이스비어",name:"Paulaner Hefe-Weißbier Dunkel",style:"dunkles-weissbier",region:"독일",abv:5.3,volumeMl:500,packageType:"캔",importer:"하이네켄코리아",relatedSources:[paulanerImport],source:pd,ingredients:"밀맥아, 보리맥아, 헤르쿨레스 홉"},"2107120001");
   pale({id:"stella-artois",ko:"스텔라 아르투아",name:"Stella Artois",region:"벨기에",abv:5,volumeMl:740,packageType:"캔",importer:"오비맥주"},"2403060001");
   retail({id:"hoegaarden",ko:"호가든",name:"Hoegaarden Original",style:"witbier",region:"벨기에",abv:4.9,volumeMl:330,packageType:"캔",importer:"오비맥주",marketNote:"벨기에산 330mL 캔에 한정. 국내 라이선스 생산 제품과 별개입니다."},"2205120017");
   pale({id:"corona-extra",ko:"코로나 엑스트라",name:"Corona Extra",region:"멕시코",abv:4.6,volumeMl:355,packageType:"병",importer:"오비맥주"},"2011190092");
@@ -152,4 +154,46 @@
   velugaProduct({id:"lost-ghost-dipa",ko:"로스트 고스트 헤이지 더블 IPA",name:"Lost Coast Lost Ghost Hazy DIPA",region:"미국",style:"double-ipa",styleNote:"더블 IPA의 강도와 헤이지 IPA의 외관·홉 풍미를 함께 가진 제품입니다.",abv:8,volumeMl:355,packageType:"병",producer:"Lost Coast Brewery",ingredients:"Azacca, Amarillo, El Dorado 홉 · 보리, 귀리, 밀",flavor:"감귤, 망고, 부드러운 질감"},"https://business.veluga.kr/drink/2134/2666/","https://assets.business.veluga.kr/media/public/Lost_Coast_Lost_Ghost_Hazy_DIPA.png");
   velugaProduct({id:"block15-space-candy",ko:"블록 15 스페이스 캔디",name:"Block 15 Space Candy",region:"미국",style:"hazy-ipa",abv:7.3,volumeMl:473,packageType:"캔",producer:"Block 15 Brewing",ingredients:"귀리맥아",flavor:"망고, 살구, 열대과일 계열 홉 향"},"https://business.veluga.kr/drink/36664/38797/","https://cdn.veluga.kr/files/modern/package-variation-image/01a2534c-44e6-796f-845e-18dc26747d90.png");
   velugaProduct({id:"deschutes-abyss-reserve",ko:"데슈츠 어비스 리저브",name:"Deschutes The Abyss Reserve",image:image("https://cdn11.bigcommerce.com/s-ekskcalehb/products/8577/images/314942/207304__13639.1639949902.386.513.jpg?c=2","https://www.marinamarket.com/beverages/beer-wine/beer/deschutes-reserve-series-the-abyss-barrel-aged-imperial-stout-12oz/","Marina Market",true),region:"미국",style:"imperial-stout",abv:11.7,volumeMl:355,packageType:"병",producer:"Deschutes Brewery",flavor:"커피, 다크 초콜릿, 바닐라, 체리",description:"국내 유통 자료에 버번 오크, 피노 누아 와인 오크, 새 미국산 오크통을 사용한 숙성 제품으로 소개되어 있습니다."},"https://business.veluga.kr/drink/30904/33025/","https://cdn.veluga.kr/drinks/30904/pv/main/ca6b9f53f487423389c36e765de8e028_%E1%84%83%E1%85%A6%E1%84%89%E1%85%B2%E1%84%8E%E1%85%B3_%E1%84%8B%E1%85%A5%E1%84%87%E1%85%B5%E1%84%89%E1%85%B3_%E1%84%85%E1%85%B5%E1%84%8C%E1%85%B3%E1%84%87%E1%85%B3.png");
+  const samuelSeasonal = {
+    domesticSource:sam, region:"영국", abv:5, volumeMl:355, packageType:"병",
+    importer:"윈비어", producer:"Samuel Smith’s Old Brewery",
+    marketNote:"국내 수입사가 시즈널 제품으로 소개합니다."
+  };
+  const samuelPhoto = file => image("https://cdn.imweb.me/thumbnail/20261226/"+file+".png",registry[sam].url,"윈비어");
+  const taddy = producer("prod-samuel-taddy","Samuel Smith · Taddy Porter","https://samuelsmithsbrewery.co.uk/shop/bottles/stout-bottles/taddy-porter/");
+  const oatmeal = producer("prod-samuel-oatmeal","Samuel Smith · Oatmeal Stout","https://samuelsmithsbrewery.co.uk/shop/bottles/stout-bottles/oatmeal-stout/");
+  const brown = producer("prod-samuel-nut-brown","Samuel Smith · Nut Brown Ale","https://samuelsmithsbrewery.co.uk/shop/bottles/ale/nut-brown-ale/");
+  add({...samuelSeasonal,id:"samuel-smith-taddy-porter",ko:"사무엘 스미스 태디 포터",name:"Samuel Smith Taddy Porter",
+    style:"porter",source:taddy,flavor:"구운 맥아 향",image:samuelPhoto("b7fe79c3b9943")});
+  add({...samuelSeasonal,id:"samuel-smith-oatmeal-stout",ko:"사무엘 스미스 오트밀 스타우트",name:"Samuel Smith Oatmeal Stout",
+    style:"oatmeal-stout",source:oatmeal,flavor:"부드럽고 매끄러운 질감",image:samuelPhoto("59981b3cf97ba")});
+  add({...samuelSeasonal,id:"samuel-smith-nut-brown",ko:"사무엘 스미스 넛 브라운 에일",name:"Samuel Smith Nut Brown Ale",
+    style:"british-brown",source:brown,flavor:"견과류를 연상시키는 맥아 풍미",image:samuelPhoto("de4ee6314dfe7")});
+
+  const dupont = producer("prod-saison-dupont","Brasserie Dupont · Saison Dupont 33 cL","https://www.5410702000331.com/en/index.html");
+  velugaProduct({id:"saison-dupont",ko:"세종 듀퐁",name:"Saison Dupont",style:"saison",region:"벨기에",abv:6.5,
+    originalWort:"13.4 °P",volumeMl:330,packageType:"병",producer:"Brasserie Dupont",source:dupont},
+    "https://business.veluga.kr/drink/350/527/","https://cdn.veluga.kr/files/supplier/19/package_variation/527.png");
+
+  const schlenkerla = producer("prod-schlenkerla-marzen","Schlenkerla · Rauchbier Märzen","https://www.schlenkerla.de/rauchbier/sorten/sortene.html");
+  velugaProduct({id:"schlenkerla-rauchbier-marzen",ko:"슐렌케를라 라우흐비어 메르첸",name:"Aecht Schlenkerla Rauchbier Märzen",style:"rauchbier",
+    styleNote:"제조사의 훈연 메르첸을 라우흐비어에 연결합니다.",region:"독일",abv:5.1,volumeMl:500,packageType:"병",
+    producer:"Brauerei Heller-Trum",source:schlenkerla,flavor:"너도밤나무 훈연 맥아"},
+    "https://business.veluga.kr/drink/321/487/","https://cdn.veluga.kr/files/supplier/16/package_variation/487.png");
+
+  const eisbock = producer("prod-schneider-eisbock","Schneider Weisse · Aventinus Eisbock","https://mio.schneider-weisse.de/weissbier/aventinus-eisbock");
+  velugaProduct({id:"schneider-aventinus-eisbock",ko:"슈나이더 아벤티누스 아이스복",name:"Schneider Aventinus Eisbock",style:"eisbock",
+    styleNote:"밀맥주를 냉동 농축한 제품으로 아이스복에 관련 분류했습니다.",region:"독일",abv:12,originalWort:"25.5 °P",
+    volumeMl:330,packageType:"병",producer:"G. Schneider & Sohn",source:eisbock},
+    "https://business.veluga.kr/drink/159/235/","https://cdn.veluga.kr/files/supplier/6/drinks/19967_Layer_4.png");
+
+  const koestritzer = producer("prod-koestritzer-schwarzbier","Köstritzer · Schwarzbier","https://www.koestritzer.de/biere/spezialitaeten/schwarzbier/");
+  retail({id:"koestritzer-schwarzbier",ko:"쾨스트리처 슈바르츠비어",name:"Köstritzer Schwarzbier",style:"schwarzbier",
+    region:"독일",abv:4.8,volumeMl:330,packageType:"병",producer:"Köstritzer Schwarzbierbrauerei",
+    source:koestritzer,flavor:"볶은 맥아"}, "2108020006");
+
+  const gilde = producer("prod-gilde-pilsner","Gilde Brauerei · Pilsener Export","https://gilde-brauerei.com/en/beers/pilsener-export-en/");
+  retail({id:"gilde-pilsener",ko:"길데 필스너",name:"Gilde Pilsener",style:"german-pils",
+    styleNote:"독일 양조장의 필스너 제품을 독일 필스에 연결합니다.",region:"독일",abv:4.9,volumeMl:500,
+    packageType:"캔",producer:"Gilde Brauerei",source:gilde}, "2107050002");
 })();

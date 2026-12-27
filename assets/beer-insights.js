@@ -10,15 +10,20 @@ window.BeerInsights = (() => {
   const sources = ids => [...new Set(ids || [])].map(id => sourceLink(id)).filter(Boolean).join(" · ");
   const styleRef = (data,id) => {
     const ref=data.bjcpReferences?.[id];
-    return ref ? '<a href="'+esc(ref.url)+'" target="_blank" rel="noopener noreferrer">BJCP 2021 '+esc(ref.code)+(ref.scope==="related"?" (관련 범주)":"")+' ↗</a>' : sources(data.styleSources?.[id]);
+    const guideline=data.measurements?.[id]?.guideline;
+    const links=[];
+    if(guideline)links.push('<a href="'+esc(guideline.url)+'" target="_blank" rel="noopener noreferrer">'+esc(guideline.name+" · "+guideline.section)+' ↗</a>');
+    if(ref)links.push('<a href="'+esc(ref.url)+'" target="_blank" rel="noopener noreferrer">BJCP 2021 '+esc(ref.code)+(ref.scope==="related"?" (관련 범주)":"")+' ↗</a>');
+    return links.length?links.join(" · "):sources(data.styleSources?.[id]);
   };
+  const rangeLabel=m=>[m.guideline?.name||"BJCP 2021","스타일 범위",m.scope].filter(Boolean).join(" · ");
   const range = (value, suffix="") => value ? value.join("–")+suffix : "미확인";
   const styleButton = (id, name) => '<button type="button" class="insight-chip" data-jump-style="'+esc(id)+'">'+esc(name)+'</button>';
   function metrics(data,s) {
     const m=data.measurements?.[s.id];
     return '<div class="metric-summary">'+
       [["ABV",m?.abv,"%"],["IBU",m?.ibu,""],["SRM",m?.srm,""]].map(([label,value,suffix])=>'<div><small>'+label+'</small><strong>'+esc(range(value,suffix))+'</strong></div>').join("")+
-      '</div><p class="metric-note">'+(m?'BJCP 2021 · 스타일 범위'+(m.scope?' · '+esc(m.scope):'')+' · '+esc(m.checked||data.measurementsReviewed||""):'별도 검증된 수치 범위 없음 · 제품 수치로 대체하지 않음')+'</p>';
+      '</div><p class="metric-note">'+(m?esc(rangeLabel(m)+' · '+(m.checked||data.measurementsReviewed||"")):'별도 검증된 수치 범위 없음 · 제품 수치로 대체하지 않음')+'</p>';
   }
   function productCards(data,id) {
     const products=(data.products||[]).filter(p=>p.style===id);
@@ -118,7 +123,7 @@ window.BeerInsights = (() => {
           return '<div class="comparison-row"><span>'+esc(s.name)+'</span><div class="range-track" aria-hidden="true">'+(values?'<i class="range-segment range-'+i+'" style="left:'+(values[0]/maxima[key]*100)+'%;width:'+((values[1]-values[0])/maxima[key]*100)+'%"></i>':'')+'</div><b>'+esc(range(values,unit))+'</b></div>';
         }).join("")+'</section>').join("")+'</div>'+
         '<p class="metric-note">막대는 최소~최대 범위이며 평균이나 실측값이 아닙니다. IBU 수치와 감각적 쓴맛은 동일하지 않으며 SRM은 광학 색도입니다.</p>'+
-        '<div class="compare-cards">'+compareIds.map(id=>{const s=byId[id],m=data.measurements?.[id];return '<article class="compare-card"><h4>'+esc(s.name)+'</h4><small>'+esc(s.en)+'</small><p>'+esc(s.flavor)+'</p><p class="metric-note">'+esc(m?.scope||(!m?"별도 검증 범위 없음":"BJCP 2021 스타일 범위"))+'</p><div class="context-sources">'+styleRef(data,id)+'</div>'+styleButton(id,"상세 보기")+
+        '<div class="compare-cards">'+compareIds.map(id=>{const s=byId[id],m=data.measurements?.[id];return '<article class="compare-card"><h4>'+esc(s.name)+'</h4><small>'+esc(s.en)+'</small><p>'+esc(s.flavor)+'</p><p class="metric-note">'+esc(m?rangeLabel(m):"별도 검증 범위 없음")+'</p><div class="context-sources">'+styleRef(data,id)+'</div>'+styleButton(id,"상세 보기")+
           '<h5>대표 제품 공개값</h5>'+productCards(data,id)+'</article>';}).join("")+'</div>';
       holder.querySelectorAll("[data-compare-slot]").forEach(select=>select.onchange=()=>{compareIds[Number(select.dataset.compareSlot)]=select.value;renderComparison();});
     }

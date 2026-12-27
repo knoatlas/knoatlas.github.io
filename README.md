@@ -21,4 +21,4 @@ node tools/cache-beer-images.cjs
 sh tests/check-beer.sh
 ```
 
-Node.js 또는 macOS JavaScriptCore가 필요하다. 브라우저 레이아웃 검증과는 별도이다.
+데이터 검증에는 Node.js 또는 macOS JavaScriptCore가 필요하다. 이미지 다운로드와 검증에는 Python 3 및 Pillow(`python3 -m pip install Pillow`)가 필요하다. 검증 스크립트는 로컬 파일과 출처 연결을 점검하고 이미지의 손상 여부와 빈 사진을 확인한다. 브라우저 화면 점검은 별도이다.

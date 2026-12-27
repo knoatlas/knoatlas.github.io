@@ -1,5 +1,5 @@
 #!/bin/sh
-# Checks canonical data and view logic without a browser or external dependencies.
+# Checks canonical data, view logic and local photo content without a browser.
 set -eu
 cd "$(dirname "$0")/.."
 if command -v node >/dev/null 2>&1; then
@@ -10,3 +10,4 @@ else
   echo 'Node.js or macOS JavaScriptCore is required.' >&2
   exit 1
 fi
+python3 tools/check-beer-images.py assets/beer-images/*
