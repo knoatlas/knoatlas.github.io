@@ -7,6 +7,12 @@ A knowledge atlas across disciplines.
 
 `products.html`은 국내 수입 맥주 카탈로그다. `data/beer-products.js`가 기존 제품 ID와 스타일을 재사용하며 국내 유통 증거, 제품 공개 사양, 이미지 출처를 기록한다. 제품과 스타일 화면은 양방향으로 연결된다. 제품 목록에서 유통 자료 확인은 현재 재고를 보증하지 않으며, 외부 사진은 포장 규격이 다를 수 있다.
 
+제품 사진은 `assets/beer-images/`에서 불러온다. `data/beer-image-cache.js`가 원본 URL과 로컬 경로를 연결한다. 새 제품 사진을 추가하거나 갱신할 때는 아래 명령을 실행하고 생성된 이미지와 목록 파일을 함께 저장한다. 다운로드에 실패한 사진은 기존 외부 URL을 사용한다.
+
+```sh
+node tools/cache-beer-images.cjs
+```
+
 개발 시 제품 목록은 `products.html?style=weissbier`, 제품 상세는 `products.html#pilsner-urquell`처럼 접근할 수 있다.
 
 데이터 및 구성 요소 로직 검증:
