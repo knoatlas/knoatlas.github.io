@@ -126,12 +126,12 @@
   const cambodia=source("kr-cambodia-premium","한월비즈 · 캄보디아 프리미엄","https://hanwolbiz.com/BEER/?bmode=view&idx=166683043","국내 수입사");
   const hanwolImage=file=>image("https://cdn.imweb.me/thumbnail/20250710/"+file+".jpg",registry[hanwol].url,"한월비즈");
   const regionalLager={style:"international-lager",styleNote:"밝은 라거 제품과 연결한 관련 분류입니다. BJCP 세부 스타일 판정은 아닙니다.",importer:"한월비즈"};
-  add({...regionalLager,id:"saigon-special",ko:"사이공 스페셜",name:"Bia Saigon Special",region:"베트남",abv:4.9,volumeMl:330,packageType:"병",producer:"SABECO",domesticSource:sgSpecial,relatedSources:[hanwol],ingredients:"정제수, 맥아, 쌀, 홉",image:hanwolImage("3c2e497839133")});
-  add({...regionalLager,id:"saigon-export",ko:"사이공 익스포트 프리미엄",name:"Bia Saigon Export Premium",region:"베트남",abv:4.8,volumeMl:330,packageType:"병",producer:"SABECO",domesticSource:sgExport,relatedSources:[hanwol,sabecoExport],ingredients:"물, 보리, 맥아, 쌀, 홉, 천연 과일 향료",image:hanwolImage("e0ab6b7a7bdbd")});
-  add({...regionalLager,id:"hanoi-premium",ko:"하노이 프리미엄",name:"Hanoi Premium Beer",region:"베트남",abv:4.9,volumeMl:330,producer:"HABECO",domesticSource:hanwol,relatedSources:[habeco],image:hanwolImage("792feab978352")});
-  add({...regionalLager,id:"333-bababa",ko:"333 바바바",name:"333 Beer (Ba Ba Ba)",region:"베트남",abv:5.3,volumeMl:330,packageType:"캔",producer:"SABECO",domesticSource:hanwol,relatedSources:[bababa],ingredients:"물, 보리맥아, 곡류, 홉",image:hanwolImage("7694a72598c00")});
-  add({...regionalLager,id:"bia-hanoi",ko:"비아 하노이",name:"Bia Hà Nội",region:"베트남",abv:4.6,volumeMl:330,producer:"HABECO",domesticSource:hanwol,image:hanwolImage("79068a68faf1f")});
-  add({...regionalLager,id:"cambodia-premium",ko:"캄보디아 프리미엄",name:"Cambodia Premium Beer",region:"캄보디아",abv:5,volumeMl:330,producer:"Khmer Beverages",domesticSource:cambodia,relatedSources:[hanwol],image:hanwolImage("c15f472a0173e")});
+  add({...regionalLager,id:"saigon-special",ko:"사이공 스페셜",name:"Bia Saigon Special",region:"베트남",abv:4.9,volumeMl:330,packageType:"병",producer:"SABECO",domesticSource:sgSpecial,relatedSources:[hanwol],ingredients:"정제수, 맥아, 쌀, 홉",image:hanwolImage("57730e42fb4f8")});
+  add({...regionalLager,id:"saigon-export",ko:"사이공 익스포트 프리미엄",name:"Bia Saigon Export Premium",region:"베트남",abv:4.8,volumeMl:330,packageType:"병",producer:"SABECO",domesticSource:sgExport,relatedSources:[hanwol,sabecoExport],ingredients:"물, 보리, 맥아, 쌀, 홉, 천연 과일 향료",image:hanwolImage("64431829f8470")});
+  add({...regionalLager,id:"hanoi-premium",ko:"하노이 프리미엄",name:"Hanoi Premium Beer",region:"베트남",abv:4.9,volumeMl:330,producer:"HABECO",domesticSource:hanwol,relatedSources:[habeco],image:hanwolImage("6d63799dcd24e")});
+  add({...regionalLager,id:"333-bababa",ko:"333 바바바",name:"333 Beer (Ba Ba Ba)",region:"베트남",abv:5.3,volumeMl:330,packageType:"캔",producer:"SABECO",domesticSource:hanwol,relatedSources:[bababa],ingredients:"물, 보리맥아, 곡류, 홉",image:hanwolImage("e787faf5aa566")});
+  add({...regionalLager,id:"bia-hanoi",ko:"비아 하노이",name:"Bia Hà Nội",region:"베트남",abv:4.6,volumeMl:330,producer:"HABECO",domesticSource:hanwol,image:hanwolImage("7440e8309c4fa")});
+  add({...regionalLager,id:"cambodia-premium",ko:"캄보디아 프리미엄",name:"Cambodia Premium Beer",region:"캄보디아",abv:5,volumeMl:330,producer:"Khmer Beverages",domesticSource:cambodia,relatedSources:[hanwol],image:hanwolImage("d6a8646bbefa8")});
   const veluga=(id,name,url)=>source("kr-"+id,"벨루가 · "+name,url,"국내 유통 카탈로그");
   function velugaProduct(p,url,img) {
     const domesticSource=veluga(p.id,p.ko,url);
