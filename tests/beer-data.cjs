@@ -306,4 +306,47 @@ ok(current.searchParams.get("supply")==="domestic"&&controls["catalog-results"].
 history.replaceState(null,"",current.origin+current.pathname+"#not-a-real-product");browserEvents.hashchange();
 ok(controls["product-detail-view"].innerHTML.includes("제품을 찾을 수 없습니다"),"Unknown direct detail route");
 controls["back-to-catalog"].onclick();ok(!controls["catalog-view"].hidden,"Unknown route returns to catalogue");
+// Style explorer startup and explicit selection, using real graph rendering.
+const explorerControls={};
+const bodyClasses=new Set();
+const viewButtons=["tree","directory","cards","map"].map(view=>({dataset:{view},setAttribute(){},addEventListener(k,fn){this[k]=fn;}}));
+Element.prototype.prepend=function(child){this.children.unshift(child);};
+class ExplorerControl extends CatalogueControl {
+  append(){} prepend(){} scrollIntoView(){} insertBefore(){}
+  setAttribute(){}
+  querySelector(selector){return selector===".detail-body"?this:null;}
+  replaceChildren(graph){this.graph=graph;this.innerHTML="";}
+}
+document.getElementById=id=>explorerControls[id]||=(new ExplorerControl(id));
+document.querySelector=()=>new ExplorerControl("caption");
+document.querySelectorAll=selector=>selector==="[data-view]"?viewButtons:[];
+document.body={classList:{toggle(k,on){on?bodyClasses.add(k):bodyClasses.delete(k);},add:k=>bodyClasses.add(k),remove:k=>bodyClasses.delete(k)}};
+globalThis.matchMedia=()=>({matches:false});
+const originalMount=BeerInsights.mount;BeerInsights.mount=()=>{};
+setRoute("https://atlas.example/index.html");
+new Function(readText("assets/app.js"))();
+const explorer=explorerControls.results, detailPanel=explorerControls.detail;
+const treeStyles=()=>nodes(explorer.graph,el=>el.attrs["data-style"]);
+const pressed=()=>treeStyles().filter(el=>el.attrs["aria-pressed"]==="true");
+const explorerClick=(selector,dataset={})=>explorer.events.click({target:{closest:s=>s===selector?{dataset}:null}});
+ok(treeStyles().length===styles.length&&pressed().length===0&&!bodyClasses.has("detail-open"),"Initial tree must be fully expanded without a selected style");
+ok(detailPanel.innerHTML.includes("스타일을 선택하면"),"Initial detail must not show a style");
+viewButtons.find(b=>b.dataset.view==="directory").click();
+ok((explorer.innerHTML.match(/aria-pressed="false"/g)||[]).length===styles.length&&!explorer.innerHTML.includes('aria-pressed="true"'),"Directory must have no implicit selection");
+ok(!explorer.innerHTML.match(/<details[^>]+data-key="[^"]+">/),"Initial directory groups must all be open");
+viewButtons.find(b=>b.dataset.view==="tree").click();
+explorerClick("[data-tree-expand]");ok(treeStyles().length===0,"Collapse without a selected style");
+explorerClick("[data-tree-expand]");ok(treeStyles().length===styles.length&&pressed().length===0,"Re-expand without a selected style");
+explorerControls["family-filter"].value="lager";explorerControls["family-filter"].events.change();
+ok(treeStyles().length===styles.filter(s=>s.family==="lager").length&&pressed().length===0,"Filtering must not auto-select a style");
+explorerControls["family-filter"].value="";explorerControls["family-filter"].events.change();
+explorerClick("[data-style]",{style:first.id});
+ok(pressed().length===1&&pressed()[0].attrs["data-style"]===first.id&&bodyClasses.has("detail-open")&&location.hash==="#style/"+first.id,"Explicit style selection opens detail");
+explorerControls.search.value="no-matching-style-xyz";explorerControls.search.events.input();
+ok(!bodyClasses.has("detail-open")&&location.hash==="#explore","Excluded selection clears drawer and route");
+explorerControls.search.value="";explorerControls.search.events.input();
+ok(treeStyles().length===styles.length&&pressed().length===0,"Clearing search restores an unselected tree");
+setRoute("https://atlas.example/index.html#style/"+first.id);browserEvents.hashchange();
+ok(pressed().length===1&&bodyClasses.has("detail-open"),"Explicit style deep link still opens detail");
+BeerInsights.mount=originalMount;
 report(JSON.stringify({checks,styles:styles.length,measurements:Object.keys(b.measurements).length,relations:b.styleRelations.length,regions:Object.keys(b.regions).length,events:b.guide.history.length,process:b.guide.process.length,paths:b.flavorPaths.length,products:b.products.length,domesticProducts:domestic.length,productCountries:new Set(domestic.map(p=>p.region)).size,productStyles:new Set(domestic.map(p=>p.style)).size,productSources:Object.keys(window.ATLAS.productSources).length,sources:b.sources.length,ingredients:b.ingredients.length,localDocsChecked:!!docs,localProductDocsChecked:!!productDocs}));

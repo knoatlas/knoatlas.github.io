@@ -66,7 +66,7 @@ window.AtlasViews = (() => {
     });
     const outer=document.createElement("div");outer.className="graph-view";
     const bar=document.createElement("div");bar.className="graph-tools";
-    const hint=document.createElement("span");hint.textContent="계열 필터로 범위를 좁히거나 가로로 이동해 그룹을 선택하세요.";
+    const hint=document.createElement("span");hint.textContent="가로로 이동해 전체 분류를 살펴보거나 스타일을 선택해 상세 정보를 확인하세요.";
     const size=document.createElement("button");size.type="button";size.dataset.graphSize="";size.textContent="원래 크기";size.setAttribute("aria-pressed","false");
     const scroll=document.createElement("div");scroll.className="graph-scroll graph-fit";scroll.append(svg);
     size.onclick=()=>{const natural=scroll.classList.toggle("graph-natural");size.textContent=natural?"화면에 맞추기":"원래 크기";size.setAttribute("aria-pressed",String(natural));};
