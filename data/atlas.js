@@ -61,3 +61,25 @@ Object.entries({
   hopsHistory:"S52",hopsScience:"S53",yeast:"S54",temp:"S55",microbes:"S56",hopTrade:"S57"
 }).forEach(([key,docId])=>{window.ATLAS.sources[key].docId=docId;});
 window.ATLAS.sources.bjcp.checked="2026-12-26";
+
+// Ingredient reference sheets, checked 2026-12-28.
+for (const [id,docId,name,url] of [
+  ["hopCascade","S58","Yakima Chief Hops · Cascade","https://www.yakimachief.com/variety/cascade"],
+  ["hopCitra","S59","Yakima Chief Hops · Citra","https://www.yakimachief.ca/variety/citra-brand"],
+  ["hopMosaic","S60","Yakima Chief Hops · Mosaic","https://www.yakimachief.com/variety/mosaic-brand"],
+  ["hopSaaz","S61","Yakima Chief Hops · Czech Saaz","https://www.yakimachief.com/variety/saaz-czs01"],
+  ["hopHallertau","S62","Yakima Chief Hops · Hallertauer Mittelfrüher","https://www.yakimachief.com/variety/hallertauer-mittelfruher"],
+  ["maltPils","S63","Weyermann · Pilsner Malt","https://www.weyermann.de/en-us/product/weyermann-pilsner-malt-2/"],
+  ["maltCrystal","S64","Weyermann · CARAMUNICH Type 1","https://www.weyermann.de/en-us/product/weyermann-caramunich-type-1-2/"],
+  ["waterBjcp","S65","BJCP · Water","https://www.bjcp.org/exam-certification/program/studying/beer-exam-study-guide/water/"],
+  ["yeastUS05","S66","Fermentis · SafAle US-05","https://fermentis.com/en/product/safale-us-05/"],
+  ["hopSimcoe","S67","Yakima Chief Hops · Simcoe","https://www.yakimachief.com/variety/simcoe-brand"]
+]) window.ATLAS.sources[id]={docId,name,url,checked:"2026-12-28"};
+
+// Original research links were reviewed separately from content confirmation.
+for(const [id,record] of Object.entries(window.ATLAS.sources)){
+  if(record.checked==="2026-12-28")continue;
+  const unavailable=["process","hopsScience","koreanBrewing","hopChemistry","oxidation","labBrewing","westmalle","craftHistory"];
+  const limited=["microbes","belgiumCulture","maltQuality","chinaAncient","urquell","water"];
+  record.linkReview={date:"2026-12-28",status:unavailable.includes(id)?"unavailable":limited.includes(id)?"limited":"opened"};
+}

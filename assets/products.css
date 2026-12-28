@@ -82,3 +82,29 @@
 
 /* Mobile readers see the specifications before the large detail photograph. */
 @media(max-width:600px){.product-specs{grid-row:1}.product-photo-panel{grid-row:2}.product-picture-large{height:230px}}
+
+/* Explicit selection stays independent of catalogue filters. */
+.catalog-card{display:flex;flex-direction:column}
+.catalog-card-link{flex:1;height:auto}
+.compare-pick{border:0;border-top:1px solid var(--line);background:#eef1e7;padding:9px;color:var(--green);font-size:12px;font-weight:650;width:100%}
+.compare-pick[aria-pressed=true]{background:var(--green);color:white}
+.compare-pick:disabled{opacity:.55;cursor:not-allowed}
+.detail-compare-pick{width:auto;border:1px solid var(--line);border-radius:9px;padding:9px 15px}
+.product-comparison{margin:16px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:15px}
+.product-compare-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.product-compare-toolbar h2{font-size:21px}.product-compare-toolbar h2 span{font-size:13px;color:var(--muted);font-weight:500;margin-left:5px}
+.product-compare-actions,.product-compare-selected{display:flex;gap:7px;flex-wrap:wrap}
+.product-compare-actions button,.product-compare-selected button{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:7px 11px;font-size:12px}
+.product-compare-actions button:first-child:not(:disabled){background:var(--green);color:white;border-color:var(--green)}
+.product-compare-actions button:disabled{opacity:.5;cursor:not-allowed}
+.product-compare-selected{margin-top:10px}.product-compare-selected button{background:#e6ebdc;color:var(--green)}
+.product-compare-scroll{overflow:auto;margin-top:14px;border:1px solid var(--line);border-radius:10px}
+.product-compare-table{border-collapse:separate;border-spacing:0;width:100%;min-width:565px;table-layout:fixed}
+.product-compare-table th,.product-compare-table td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;padding:10px;vertical-align:top;overflow-wrap:anywhere;font-size:13px}
+.product-compare-table th:first-child{position:sticky;left:0;z-index:3;background:#f2f3e9;width:132px}
+.product-compare-table thead th:not(:first-child){min-width:160px}
+.product-compare-table .product-picture{height:120px;padding:8px;border-radius:8px;margin-bottom:8px}
+.product-compare-table small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+.product-compare-table a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.product-meter{width:100%;height:5px;background:#e2e7dc;border-radius:4px;margin-top:6px;overflow:hidden}.product-meter i{display:block;height:100%;background:#6b9271;border-radius:4px}
+@media(max-width:600px){.product-compare-table th:first-child{width:96px}.product-compare-table{min-width:480px}.product-comparison{padding:12px}}

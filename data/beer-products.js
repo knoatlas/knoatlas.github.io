@@ -9,7 +9,7 @@
     window.ATLAS.sources[id] = registry[id];
     return id;
   }
-  const wbm = (id,code,name) => source(id,"월드비어마켓 · "+name+" 국내 상품 정보",code==="2102010001"?"https://worldbeermarket.kr/product/view?catcode=101000&prdcode="+code:"https://worldbeermarket.kr/product/product_tag.php?prdcode="+code,"국내 유통 카탈로그");
+  const wbm = (id,code,name) => source(id,"월드비어마켓 · "+name+" 국내 상품 정보",code==="2102010001"?"https://worldbeermarket.kr/product/view?catcode=101000&prdcode="+code:code==="2209280063"?"https://worldbeermarket.kr/mobile/product/product_tag.php?prdcode="+code:"https://worldbeermarket.kr/product/product_tag.php?prdcode="+code,"국내 유통 카탈로그");
   const win = (id,brand,page) => source(id,"윈비어 · "+brand,"https://www.winbeer.co.kr/"+page,"국내 수입사");
   const producer = (id,name,url) => source(id,name,url,"제조사·전문기관");
   const image = (url,creditUrl,creditName,reference=false) => ({url:window.BEER_IMAGE_CACHE?.[url] || url,sourceUrl:url,creditUrl,creditName,reference,checked});
@@ -120,7 +120,7 @@
   add({id:"erdinger-weissbier",ko:"에딩거 바이스비어",name:"Erdinger Weißbier",style:"weissbier",region:"독일",abv:5.3,originalWort:"12.6 °P",volumeMl:330,packageType:"병",producer:"Erdinger Weißbräu",source:erdProd,domesticSource:erd,image:image("https://stage-cdn.veluga.kr/files/supplier/104/package_variation/3502.png",registry[erd].url,"벨루가")});
   // Additional regional and style coverage — actual Korean catalogue or importer evidence.
   const hanwol=source("kr-hanwol","한월비즈 · 국내 수입 제품 목록","https://hanwolbiz.com/","국내 수입사");
-  const sgSpecial=source("kr-saigon-special","GS SHOP · 사이공 스페셜 330mL 한글 표시","https://m.gsshop.com/prd/prd.gs?ispre=Y&prdid=1061060307","국내 상품 표시");
+  const sgSpecial=source("kr-saigon-special","GS SHOP · 사이공 스페셜 330mL 한글 표시","https://m.gsshop.com/prd/prd.gs?mseq=420651&prdid=1061060307","국내 상품 표시");
   const sgExport=source("kr-saigon-export","GS SHOP · 사이공 익스포트 프리미엄 한글 표시","https://m.gsshop.com/prd/prd.gs?ispre=Y&mseq=424304-70&prdid=1079394700&rank=70","국내 상품 표시");
   const sabecoExport=producer("prod-saigon-export","SABECO · Bia Saigon Export Premium","https://www.sabeco.com.vn/en-US/brands/beer/bia-saigon-export-premium-5");
   const habeco=producer("prod-hanoi-premium","HABECO · Hanoi Premium","https://www.habeco.com.vn/default.aspx?category_id=f053a56b-eefd-4d66-96f1-51bafa31776b&do=group&page=product");
@@ -170,9 +170,9 @@
   add({...samuelSeasonal,id:"samuel-smith-nut-brown",ko:"사무엘 스미스 넛 브라운 에일",name:"Samuel Smith Nut Brown Ale",
     style:"british-brown",source:brown,flavor:"견과류를 연상시키는 맥아 풍미",image:samuelPhoto("de4ee6314dfe7")});
 
-  const dupont = producer("prod-saison-dupont","Brasserie Dupont · Saison Dupont 33 cL","https://www.5410702000331.com/en/index.html");
+  const dupont = producer("prod-saison-dupont","Brasserie Dupont · Saison Dupont 33 cL","https://www.brasserie-dupont.com/wp-content/uploads/2025/11/FT-SAL-01-Saison-Dupont.pdf#page=4");
   velugaProduct({id:"saison-dupont",ko:"세종 듀퐁",name:"Saison Dupont",style:"saison",region:"벨기에",abv:6.5,
-    originalWort:"13.4 °P",volumeMl:330,packageType:"병",producer:"Brasserie Dupont",source:dupont},
+    originalWort:"13.4 °P",ingredients:"물, 보리맥아, 설탕, 홉, 효모",checked:"2026-12-28",volumeMl:330,packageType:"병",producer:"Brasserie Dupont",source:dupont},
     "https://business.veluga.kr/drink/350/527/","https://cdn.veluga.kr/files/supplier/19/package_variation/527.png");
 
   const schlenkerla = producer("prod-schlenkerla-marzen","Schlenkerla · Rauchbier Märzen","https://www.schlenkerla.de/rauchbier/sorten/sortene.html");
@@ -290,5 +290,11 @@
       styleNote:"밝은 라거 제품에 연결한 관련 분류입니다.",domesticSource,relatedSources:[catalogue],
       marketNote:"일본 브랜드의 국내 라이선스 생산 캔입니다. 일본산 수입품도 유통될 수 있습니다. 국내 생산품 도수는 별도 확인이 필요합니다.",
       image:image("https://cdn.veluga.kr/files/supplier/143/drinks/%EA%B8%B0%EB%A6%B0%20%EC%9D%B4%EC%B9%98%EB%B0%A9(Kirin%20Ichiban)-%EC%BA%94(500mL).png","https://business.veluga.kr/drink/5344/5517/","벨루가",true)});
+  }
+  // URL review is separate from the original factual/market confirmation date.
+  const unavailable=new Set(["prod-schneider-aventinus","prod-samuel-taddy","prod-samuel-oatmeal","prod-samuel-nut-brown","prod-schneider-eisbock","kr-gangseo-regional"]);
+  const limited=new Set(["kr-corona-extra"]);
+  for(const [id,record] of Object.entries(registry)){
+    record.linkReview={date:"2026-12-28",status:unavailable.has(id)?"unavailable":limited.has(id)?"limited":"opened"};
   }
 })();

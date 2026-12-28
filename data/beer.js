@@ -729,3 +729,51 @@ window.ATLAS_DATA.beer.products = [
       guideline:baRef("West Coast-Style India Pale Ale",20)}
   });
 })();
+
+// Source review: the original guideline ranges were checked against their specification sections.
+(() => {
+  const b=window.ATLAS_DATA.beer, root="https://styles.bjcp.org/bjcp-2021-beer/";
+  for(const [id,path] of Object.entries({
+    grodziskie:"27/27e-piwo-grodziskie",roggenbier:"27/27h-roggenbier",
+    "international-dark-lager":"2/2c-international-dark-lager","czech-dark-lager":"3/3d-czech-dark-lager"
+  })) b.bjcpReferences[id].url=root+path;
+  for(const m of Object.values(b.measurements))m.checked="2026-12-28";
+  b.measurementsReviewed="2026-12-28";
+  // Historical stock ale and modern competition-style pale ale are not identical.
+  const ipa=b.styleRelations.find(r=>r.from==="english-pale-ale"&&r.to==="english-ipa");
+  ipa.type="historical_influence";
+  ipa.text="18세기 말 런던의 저장용 페일 에일이 인도로 수출되었습니다. 현대 잉글리시 페일 에일 기준과 당시 저장용 에일을 동일시하지 않으며 특정 발명자는 확정하지 않습니다.";
+  // These styles share a process/ingredient relationship without asserting a documented descent.
+  b.styleRelations.push(
+    {from:"weissbier",to:"weizenbock",type:"style_variant",label:"강도·맥아 변형",text:"밀맥주 발효 특성에 복 수준의 강도와 맥아 풍미를 결합합니다.",refs:["weizenbock","weissbier"]},
+    {from:"dry-stout",to:"sweet-stout",type:"shared_tradition",label:"스타우트 전통 공유",text:"볶은 곡물 풍미를 공유하나 스위트 스타우트는 단맛과 질감의 균형이 다릅니다.",refs:["dry-stout","sweet-stout"]},
+    {from:"sweet-stout",to:"oatmeal-stout",type:"similarity",label:"질감 비교",text:"귀리와 잔당이 만드는 질감은 서로 다른 특성입니다. 직접 계보를 뜻하지 않습니다.",refs:["sweet-stout","oatmeal-stout"]},
+    {from:"american-ipa",to:"black-ipa",type:"style_variant",label:"어두운 색 변형",text:"IPA의 홉 중심 균형에 색이 짙은 맥아를 더한 스타일입니다.",refs:["black-ipa"]},
+    {from:"american-ipa",to:"belgian-ipa",type:"style_variant",label:"발효 향 변형",text:"IPA의 홉 중심 균형과 벨기에 효모의 발효 풍미를 결합하는 표현입니다.",refs:["belgian-ipa"]}
+  );
+  // Catalogue associations indicate suitable examples, not a confirmed commercial recipe.
+  const items=[
+    ["pils-malt","malt","필스너 맥아","Pilsner malt","기본 맥아",["곡물","꿀"],"밝게 건조한 기본 맥아로 당화 효소를 제공하며 옅은 색과 부드러운 곡물 향을 냅니다.",["german-pils","helles","czech-premium-lager","tripel"],["malt-sugar"],["maltPils","bjcp"]],
+    ["munich-malt","malt","뮌헨 맥아","Munich malt","기본 맥아",["빵","토스트"],"상대적으로 높은 온도로 건조해 빵 껍질과 구운 맥아 느낌을 강화합니다.",["dunkel","marzen","bock","doppelbock"],["toasty-malt"],["bjcp","maltQuality"]],
+    ["crystal-malt","malt","캐러멜 맥아","Crystal / caramel malt","특수 맥아",["캐러멜","토피"],"곡립 내부의 당화와 가열로 캐러멜 풍미와 색을 더합니다. 제조사별 색도와 향의 차이가 있습니다.",["british-brown","dark-mild","altbier","american-pale-ale"],["malt-roast"],["maltCrystal","bjcp"]],
+    ["roasted-grain","malt","볶은 보리·흑맥아","Roasted barley / dark malt","볶은 곡물",["커피","초콜릿"],"강한 볶음으로 어두운 색과 커피 계열 풍미를 형성합니다. 볶은 보리와 발아시킨 흑맥아는 구별합니다.",["dry-stout","porter","imperial-stout","schwarzbier"],["malt-roast"],["bjcp"]],
+    ["wheat-malt","malt","밀맥아","Wheat malt","곡물",["밀","빵"],"곡물 단백질이 거품과 질감에 관여합니다. 밀맥주의 바나나·정향은 주로 효모 발효에 연결됩니다.",["weissbier","dunkles-weissbier","weizenbock","american-wheat"],["yeast-ester"],["bjcp","yeast"]],
+    ["oats","malt","귀리","Oats","부원료",["부드러운 질감"],"귀리는 단백질과 베타글루칸 등을 통해 질감에 영향을 줄 수 있으며 사용량과 공정에 따라 달라집니다.",["oatmeal-stout","hazy-ipa"],["oats-texture"],["bjcp"]],
+    ["saaz","hop","사츠","Saaz","체코",["꽃","향신료","풀"],"체코의 전통 향미 홉. 체코식 필스너와 연결됩니다.",["czech-premium-lager","czech-pale-lager"],["hop-aroma","hop-bitter"],["hopSaaz","bjcp"]],
+    ["hallertau","hop","할러타우 미텔프뤼","Hallertauer Mittelfrüher","독일",["허브","향신료","감귤"],"독일의 전통 향미 홉으로 바이에른 라거와 잘 어울립니다.",["helles","german-pils","helles-export"],["hop-aroma"],["hopHallertau","bjcp"]],
+    ["cascade","hop","캐스케이드","Cascade","미국",["자몽","꽃","솔","허브"],"미국의 페일 에일과 크래프트 IPA 발전에 연결되는 홉 품종입니다.",["american-pale-ale","american-ipa"],["hop-aroma"],["hopCascade","bjcp"]],
+    ["citra","hop","시트라","Citra","미국 · HBC 394",["감귤","핵과류","열대과일"],"과일 계열 향을 강조하는 현대 홉 품종입니다. 실제 맥주 향은 사용 시점과 효모에도 좌우됩니다.",["american-ipa","hazy-ipa","double-ipa"],["hop-aroma"],["hopCitra","bjcp"]],
+    ["mosaic","hop","모자이크","Mosaic","미국 · HBC 369",["베리","감귤","열대과일","핵과류"],"다양한 과일 계열 향을 지닌 현대 홉입니다.",["american-ipa","hazy-ipa"],["hop-aroma"],["hopMosaic","bjcp"]],
+    ["simcoe","hop","심코","Simcoe","미국 · YCR 14",["감귤","자몽","열대과일","나무"],"다채로운 과일과 수목 계열 향을 내는 홉 품종입니다.",["american-ipa","west-coast-ipa"],["hop-aroma"],["hopSimcoe","bjcp"]],
+    ["ale-yeast","yeast","에일 효모","Saccharomyces cerevisiae","효모 계열",["과일","발효 향"],"균주별로 당 발효 능력과 에스터 생성 등이 다릅니다.",["english-ipa","bitter","porter"],["yeast-ester"],["yeast"]],
+    ["us05","yeast","US-05","SafAle US-05","상업 효모 균주",["절제된 발효 향"],"미국식 에일을 위한 비교적 중립적인 상업 효모로 홉과 맥아 향이 드러나기 쉽습니다.",["american-pale-ale","american-ipa"],["yeast-ester"],["yeastUS05","bjcp"]],
+    ["lager-yeast","yeast","라거 효모","Saccharomyces pastorianus","효모 계열",["깔끔한 발효 향"],"저온 발효에 적응한 효모 계열입니다. 발효 온도와 숙성 조건은 균주 및 공정에 따라 다릅니다.",["helles","german-pils","czech-premium-lager"],["conditioning"],["yeast","lager"]],
+    ["weizen-yeast","yeast","밀맥주 효모","Weizen yeast","에일 효모 계열",["바나나","정향"],"밀맥주용 효모의 에스터와 페놀 생성이 특유의 발효 향에 연결됩니다.",["weissbier","dunkles-weissbier","weizenbock"],["yeast-ester"],["yeast","bjcp"]],
+    ["lactic","yeast","유산균","Lactic acid bacteria","발효 미생물 · 세균",["산미"],"젖산 생성에 관여합니다. 자연발효와 배양 접종을 구분해야 하며 효모와 발효 순서는 다양합니다.",["gose","berliner-weisse","lambic"],["mixed-acid"],["microbes","bjcp"]],
+    ["sulfate","water","황산염","Sulfate","양조수 이온",["건조한 인상","홉 쓴맛"],"농도와 다른 이온의 조합에 따라 홉의 쓴맛과 건조한 인상이 두드러질 수 있습니다.",["english-ipa","german-pils"],["water-ions"],["waterBjcp","bjcp"]],
+    ["chloride","water","염화물","Chloride","양조수 이온",["충만한 질감","맥아 인상"],"적정 농도에서 맥아의 둥근 인상과 질감에 영향을 줄 수 있습니다. 과량은 부작용이 있습니다.",["helles","vienna-lager"],["water-ions"],["waterBjcp"]],
+    ["bicarbonate","water","중탄산염","Bicarbonate","양조수 이온",["당화 pH"],"물의 알칼리도에 관여해 맥아의 산과 완충 작용을 합니다. 직접적인 단일 풍미 점수로 표현할 수 없습니다.",["dunkel","porter"],["water-ions"],["waterBjcp"]]
+  ];
+  b.ingredients=items.map(([id,category,name,en,origin,flavors,text,styles,paths,sources])=>({id,category,name,en,origin,flavors,text,styles,paths,sources,checked:"2026-12-28"}));
+  b.sources=[...new Set([...b.sources,...b.ingredients.flatMap(i=>i.sources)])];
+})();

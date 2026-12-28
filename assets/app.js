@@ -308,7 +308,7 @@
   });
   $("source-list").innerHTML = data.sources.map(id => {
     const source = window.ATLAS.sources[id];
-    return source ? '<a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(source.docId ? "["+source.docId+"] " : "") + esc(source.name) + (source.checked ? " · " + esc(source.checked) : " · 확인일 미기록") + ' ↗</a>' : "";
+    return source ? '<a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(source.docId ? "["+source.docId+"] " : "") + esc(source.name) + (source.checked ? " · " + esc(source.checked) : " · 확인일 미기록") + (source.linkReview?.status==="unavailable"?" · 링크 접근 오류":source.linkReview?.status==="limited"?" · 본문 확인 제한":"") + ' ↗</a>' : "";
   }).join("");
   function closeDrawer() {
     drawerOpen=false; document.body.classList.remove("detail-open");

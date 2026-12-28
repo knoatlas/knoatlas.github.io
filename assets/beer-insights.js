@@ -57,6 +57,21 @@ window.BeerInsights = (() => {
       '<h4>원료·공정·풍미 연결</h4>'+(paths.length?'<div class="insight-actions">'+paths.map(p=>'<button type="button" class="insight-chip" data-path-jump="'+esc(p.id)+'">'+esc(p.title)+'</button>').join("")+'</div>':'<p class="metric-note">별도 검증된 연결 미등록</p>')+
       '<h4>대표 제품 · 공개값</h4>'+productCards(data,s.id)+'</section>';
   }
+  function relationGraph(data,id) {
+    const all=data.styleRelations||[], nodes=new Set([id]);
+    let changed=true;
+    while(changed){changed=false;for(const e of all)if(nodes.has(e.from)||nodes.has(e.to))for(const n of [e.from,e.to])if(!nodes.has(n)){nodes.add(n);changed=true;}}
+    const edges=all.filter(e=>nodes.has(e.from)&&nodes.has(e.to));
+    const ranks=Object.fromEntries([...nodes].map(n=>[n,0]));
+    const directed=edges.filter(e=>!["similarity","shared_tradition"].includes(e.type));
+    // Bound the relaxation even if a future editorial edge introduces a cycle.
+    for(let i=0;i<nodes.size-1;i++)for(const e of directed)ranks[e.to]=Math.min(nodes.size-1,Math.max(ranks[e.to],ranks[e.from]+1));
+    const levels=new Map(),positions={};
+    for(const n of data.groups.flatMap(g=>g.styles.map(row=>row[0])).filter(n=>nodes.has(n))){const rank=ranks[n];if(!levels.has(rank))levels.set(rank,[]);levels.get(rank).push(n);}
+    const rows=Math.max(...[...levels.values()].map(v=>v.length)), columns=Math.max(...levels.keys())+1;
+    for(const [rank,list] of levels)list.forEach((n,i)=>positions[n]={x:20+rank*222,y:18+(rows-list.length)*46+i*92});
+    return {nodes:[...nodes],edges,positions,width:columns*222+18,height:rows*92+18};
+  }
   function mount({data,styles,byId,openStyle,relatedTo,closeDrawer}) {
     const $=id=>document.getElementById(id);
     const paths=data.flavorPaths || [];
@@ -66,12 +81,47 @@ window.BeerInsights = (() => {
     let pathId=paths[0]?.id, pathNode=0, step=0, eventId=events[0]?.id, eventType="";
     const relationIds=new Set((data.styleRelations||[]).flatMap(r=>[r.from,r.to]));
     let relationId=relationIds.has("american-ipa")?"american-ipa":[...relationIds][0];
+    // Build a small connected graph from the canonical relation records.
     function renderRelations() {
       const holder=$("style-relations-guide");if(!holder||!relationId)return;
-      const s=byId[relationId];
+      const s=byId[relationId], graph=relationGraph(data,relationId);
+      const previous=holder.querySelector(".genealogy-scroll"),offset=previous?[previous.scrollLeft,previous.scrollTop]:null;
+      const neutral=r=>["similarity","shared_tradition"].includes(r.type);
+      const historic=r=>["historical_adaptation","historical_influence"].includes(r.type);
+      const diagram=graph.edges.map(r=>{
+        const a=graph.positions[r.from],b=graph.positions[r.to],same=a.x===b.x;
+        const x1=same?a.x+160:a.x+160,y1=a.y+32,x2=same?b.x+160:b.x,y2=b.y+32;
+        const d=same?'M '+x1+' '+y1+' C '+(x1+30)+' '+y1+', '+(x2+30)+' '+y2+', '+x2+' '+y2:'M '+x1+' '+y1+' C '+((x1+x2)/2)+' '+y1+', '+((x1+x2)/2)+' '+y2+', '+x2+' '+y2;
+        return '<path d="'+d+'" fill="none" class="genealogy-edge '+(historic(r)?'historical':neutral(r)?'neutral':'variant')+'" '+(neutral(r)?'':'marker-end="url(#genealogy-arrow)"')+'/>';
+      }).join("");
       holder.innerHTML='<label class="insight-label">기준 스타일<select>'+styles.filter(x=>relationIds.has(x.id)).map(x=>'<option value="'+esc(x.id)+'"'+(x.id===relationId?' selected':'')+'>'+esc(x.name)+'</option>').join("")+'</select></label>'+
+        '<div class="genealogy-legend"><span><i></i> 역사적 발전·영향</span><span><i class="variant"></i> 특성 변형</span><span><i class="neutral"></i> 공통점 · 전통 공유</span></div>'+
+        '<div class="genealogy-scroll" tabindex="0" aria-label="스타일 관계도 가로 스크롤"><div class="genealogy-canvas" style="width:'+graph.width+'px;height:'+graph.height+'px">'+
+        '<svg aria-hidden="true" width="'+graph.width+'" height="'+graph.height+'"><defs><marker id="genealogy-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#687c69"/></marker></defs>'+diagram+'</svg>'+
+        graph.nodes.map(id=>{const pos=graph.positions[id];return '<button type="button" class="genealogy-node" style="left:'+pos.x+'px;top:'+pos.y+'px" aria-pressed="'+(id===relationId)+'" data-relation-style="'+esc(id)+'"><strong>'+esc(byId[id].name)+'</strong><small>'+esc(byId[id].en)+'</small></button>';}).join("")+'</div></div>'+
+        '<p class="metric-note">배치는 관계 탐색용이며 연대 간격을 의미하지 않습니다. '+graph.nodes.length+'개 스타일 · '+graph.edges.length+'개 연결</p>'+
         '<div class="relation-heading"><strong>'+esc(s.name)+'</strong>'+styleButton(s.id,"스타일 상세")+'</div><div class="relation-grid">'+relations(data,s,byId,true)+'</div>';
       holder.querySelector("select").onchange=e=>{relationId=e.target.value;renderRelations();};
+      const scroller=holder.querySelector(".genealogy-scroll");if(scroller&&offset){scroller.scrollLeft=offset[0];scroller.scrollTop=offset[1];}
+    }
+    const ingredients=data.ingredients||[];
+    const ingredientCategories={malt:"맥아·곡물",hop:"홉",yeast:"효모·미생물",water:"양조수"};
+    let ingredientCategory="hop",ingredientId=ingredients.find(i=>i.category===ingredientCategory)?.id;
+    function renderIngredients() {
+      const holder=$("ingredient-guide");if(!holder||!ingredients.length)return;
+      const available=ingredients.filter(i=>i.category===ingredientCategory);
+      if(!available.some(i=>i.id===ingredientId))ingredientId=available[0]?.id;
+      const item=available.find(i=>i.id===ingredientId);
+      holder.innerHTML='<h3>원료 도감</h3><p class="note">품종·종류별 특성과 적용 가능한 스타일을 살펴봅니다. 실제 제품의 사용 원료를 뜻하지 않습니다.</p>'+
+        '<div class="ingredient-tabs" aria-label="원료 종류">'+Object.entries(ingredientCategories).map(([id,label])=>'<button type="button" data-ingredient-category="'+id+'" aria-pressed="'+(id===ingredientCategory)+'">'+label+' <small>'+ingredients.filter(x=>x.category===id).length+'</small></button>').join("")+'</div>'+
+        '<div class="ingredient-layout"><div class="ingredient-list">'+available.map(i=>'<button type="button" class="ingredient-item" data-ingredient="'+esc(i.id)+'" aria-pressed="'+(i.id===ingredientId)+'"><strong>'+esc(i.name)+'</strong><small>'+esc(i.en)+'</small><span>'+esc(i.flavors.join(" · "))+'</span></button>').join("")+'</div>'+
+        '<article class="ingredient-detail"><small>'+esc(item.origin)+'</small><h4>'+esc(item.name)+'</h4><span class="product-example-en">'+esc(item.en)+'</span><p>'+esc(item.text)+'</p>'+
+        '<h5>풍미·공정 특성</h5><div class="insight-actions">'+item.flavors.map(f=>'<span class="ingredient-flavor">'+esc(f)+'</span>').join("")+'</div>'+
+        '<h5>관련 스타일 예시</h5><div class="insight-actions">'+item.styles.map(id=>styleButton(id,byId[id].name)).join("")+'</div>'+
+        '<h5>형성 원리</h5><div class="insight-actions">'+item.paths.map(id=>'<button class="insight-chip" type="button" data-path-jump="'+esc(id)+'">'+esc(paths.find(p=>p.id===id)?.title||id)+'</button>').join("")+'</div>'+
+        '<div class="context-sources">'+sources(item.sources)+'</div><p class="metric-note">확인일 '+esc(item.checked)+'</p></article></div>';
+      holder.querySelectorAll("[data-ingredient-category]").forEach(btn=>btn.onclick=()=>{ingredientCategory=btn.dataset.ingredientCategory;renderIngredients();holder.querySelector('[data-ingredient-category="'+ingredientCategory+'"]')?.focus();});
+      holder.querySelectorAll("[data-ingredient]").forEach(btn=>btn.onclick=()=>{ingredientId=btn.dataset.ingredient;renderIngredients();holder.querySelector('[data-ingredient="'+ingredientId+'"]')?.focus();});
     }
     function renderPath() {
       const holder=$("flavor-guide"), p=paths.find(x=>x.id===pathId);
@@ -139,10 +189,10 @@ window.BeerInsights = (() => {
       if(target.dataset.jumpStyle)openStyle(target.dataset.jumpStyle);
       else if(target.dataset.pathJump)showPath(target.dataset.pathJump);
       else if(target.dataset.compareStyle)addCompare(target.dataset.compareStyle);
-      else if(relationIds.has(target.dataset.relationStyle)){relationId=target.dataset.relationStyle;renderRelations();$("style-relations-guide").querySelector("select").focus();}
+      else if(relationIds.has(target.dataset.relationStyle)){relationId=target.dataset.relationStyle;renderRelations();const holder=$("style-relations-guide");const node=holder.querySelector('[data-relation-style="'+relationId+'"]');(node||holder.querySelector("select"))?.focus();}
     });
     $("quality-guide").innerHTML=(data.quality||[]).map(q=>'<details class="quality-card"><summary>'+esc(q.title)+'</summary><p>'+esc(q.text)+'</p><div class="context-sources">'+sources(q.sources)+'</div></details>').join("");
-    renderProcess();renderTimeline();renderPath();renderRelations();renderComparison();
+    renderProcess();renderTimeline();renderPath();renderIngredients();renderRelations();renderComparison();
   }
-  return {mount,detail,sourceLink,sources,styleRef};
+  return {mount,detail,sourceLink,sources,styleRef,relationGraph};
 })();

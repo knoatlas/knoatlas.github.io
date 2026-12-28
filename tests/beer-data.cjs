@@ -75,6 +75,23 @@ for(const [name,r] of Object.entries(b.regions)){
   ids(r.related,styleIds,"region "+name);
   ok(styles.some(s=>AtlasViews.regionMatches(s,name,b.regions)),"Region has no style "+name);
 }
+unique(b.ingredients.map(i=>i.id),"ingredient IDs");
+for(const i of b.ingredients){
+  ok(["malt","hop","yeast","water"].includes(i.category)&&i.name&&i.en&&i.text&&i.flavors.length&&i.sources.length,"Incomplete ingredient "+i.id);
+  ids(i.styles,styleIds,"ingredient style "+i.id);
+  ids(i.paths,new Set(b.flavorPaths.map(p=>p.id)),"ingredient path "+i.id);
+}
+for(const s of styles){
+  const g=BeerInsights.relationGraph(b,s.id);
+  ok(g.nodes.includes(s.id)&&Object.keys(g.positions).length===g.nodes.length,"Graph missing node "+s.id);
+  for(const e of g.edges)ok(g.positions[e.from]&&g.positions[e.to],"Graph missing endpoint");
+}
+const sample=["pilsner-urquell","guinness-draught","weihenstephan-wheat","cass-fresh","sierra-pale"];
+ok(BeerProducts.selection([...sample,"invalid",sample[0]]).length===4,"Comparison max size");
+ok(BeerProducts.selection(["invalid",sample[0],sample[0]]).length===1,"Comparison unique valid IDs");
+const productComparison=BeerProducts.comparison(sample.slice(0,2),true);
+ok(productComparison.includes("제품 비교")&&productComparison.includes("미확인")&&productComparison.includes("IBU")&&productComparison.includes("EBU")&&productComparison.includes("product-meter")&&!productComparison.includes("NaN"),"Product comparison metrics");
+ok(!BeerProducts.comparison([sample[0]],true).includes("product-compare-table"),"One product comparison disabled");
 const eventIds=new Set(b.guide.history.map(e=>e.id)), pathIds=new Set(b.flavorPaths.map(p=>p.id));
 for(const e of b.guide.history)ok(e.title&&e.date&&e.type&&e.certainty&&e.text,"Incomplete event "+e.id);
 for(const r of b.historyRelations){ids([r.id],eventIds,"history event");ids(r.styles,styleIds,"history style");ids(r.groups,groupIds,"history group");ids(r.families,familyIds,"history family");ok(r.relation&&(r.all||r.styles?.length||r.groups?.length||r.families?.length),"Empty history link "+r.id);}
@@ -85,6 +102,7 @@ for(const p of b.products){ids([p.style],styleIds,"product "+p.id);ok(/^\d{4}-\d
 checkRefs(b,"beer");
 for(const [id,s] of Object.entries(window.ATLAS.productSources)){
   ok(s.name&&s.url.startsWith("https://")&&s.kind&&/^\d{4}-\d{2}-\d{2}$/.test(s.checked),"Incomplete product source "+id);
+  ok(s.linkReview?.date==="2026-12-28"&&["opened","limited","unavailable"].includes(s.linkReview.status),"Invalid product link review "+id);
   ok(!b.sources.includes(id),"Product source duplicated in style research registry "+id);
 }
 const domestic=b.products.filter(p=>p.domestic);
@@ -143,7 +161,7 @@ for(const entries of [scripts,productScripts]){
 ok(productScripts.indexOf("data/beer-products.js")>productScripts.indexOf("data/beer.js")&&productScripts.indexOf("assets/products.js")>productScripts.indexOf("data/beer-products.js"),"Incorrect product script order");
 for(const path of productScripts)new Function(readText(path));
 ok(markup.includes('href="products.html"'),"Catalogue navigation missing");
-for(const id of ["catalog-view","product-detail-view","product-search","country-filter","supply-filter","group-filter","style-filter","status-filter","group-by","catalog-results","reset-products"])ok(productHTML.includes('id="'+id+'"'),"Missing product HTML target "+id);
+for(const id of ["catalog-view","product-detail-view","product-search","country-filter","supply-filter","group-filter","style-filter","status-filter","group-by","catalog-results","reset-products","product-comparison"])ok(productHTML.includes('id="'+id+'"'),"Missing product HTML target "+id);
 for(const refs of Object.values(b.styleSources))for(const id of refs)source(id,"style evidence");
 for(const id of ["explore","results","detail","process-guide","history-guide","flavor-guide","style-relations-guide","quality-guide","comparison-guide","source-list"])ok(markup.includes('id="'+id+'"'),"Missing HTML target "+id);
 const productDocsPath="Docs/주종별/맥주/09-국내-수입-제품.md";
@@ -231,6 +249,12 @@ ok(compare.innerHTML.includes("별도 검증 범위 없음")&&compare.innerHTML.
 click({target:{closest:()=>({dataset:{compareStyle:"tripel"}})}});ok(compare.innerHTML.includes("Westmalle Tripel")&&closed===1,"Add comparison");
 click({target:{closest:()=>({dataset:{jumpStyle:"gose"}})}});ok(jumped==="gose","Style navigation");
 click({target:{closest:()=>({dataset:{pathJump:"smoke"}})}});ok(flavor.innerHTML.includes("훈연 맥아")&&closed===2,"Path navigation");
+const ingredients=holders["ingredient-guide"];
+ok(ingredients.innerHTML.includes("원료 도감")&&ingredients.innerHTML.includes("캐스케이드"),"Ingredient catalogue");
+ingredients.querySelectorAll("[data-ingredient-category]").find(x=>x.dataset.ingredientCategory==="water").onclick();
+ok(ingredients.innerHTML.includes("중탄산염"),"Ingredient category selection");
+ingredients.querySelectorAll("[data-ingredient]").find(x=>x.dataset.ingredient==="bicarbonate").onclick();
+ok(ingredients.innerHTML.includes("알칼리도"),"Ingredient detail selection");
 const relationView=holders["style-relations-guide"];
 ok(relationView.innerHTML.includes("아메리칸 IPA")&&relationView.innerHTML.includes("역사적 관계"),"Style relationship explorer");
 click({target:{closest:()=>({dataset:{relationStyle:"german-pils"}})}});ok(relationView.innerHTML.includes("뉴질랜드 필스너"),"Follow style relationship");
@@ -256,7 +280,11 @@ const setRoute=target=>{current=new URLDouble(typeof target==="string"?(target.s
 globalThis.history={state:null,replaceState(state,_,target){this.state=state;setRoute(target);},pushState(state,_,target){stack.push([this.state,current.href]);this.state=state;setRoute(target);},back(){const prev=stack.pop();if(!prev)return;this.state=prev[0];setRoute(prev[1]);browserEvents.popstate?.();browserEvents.hashchange?.();}};
 class CatalogueControl{
   constructor(id){this.id=id;this.hidden=id==="product-detail-view";this.value=id==="group-by"?"group":"";this.innerHTML="";this.events={};this.options=[{outerHTML:'<option value="">전체</option>'}];}
-  addEventListener(k,fn){this.events[k]=fn;} querySelectorAll(){return [];} focus(){this.focused=true;}
+  addEventListener(k,fn){this.events[k]=fn;} querySelectorAll(selector){
+    const attr=selector.match(/^\[(data-compare-[a-z]+)\]$/)?.[1];if(!attr)return [];
+    const key=attr.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase());
+    return [...this.innerHTML.matchAll(new RegExp(attr+'="([^"]+)"','g'))].map(m=>({dataset:{[key]:m[1]},focus(){}}));
+  } focus(){this.focused=true;}
 }
 const controls={};document.getElementById=id=>controls[id]||=(new CatalogueControl(id));
 BeerProducts.mount();
@@ -278,4 +306,4 @@ ok(current.searchParams.get("supply")==="domestic"&&controls["catalog-results"].
 history.replaceState(null,"",current.origin+current.pathname+"#not-a-real-product");browserEvents.hashchange();
 ok(controls["product-detail-view"].innerHTML.includes("제품을 찾을 수 없습니다"),"Unknown direct detail route");
 controls["back-to-catalog"].onclick();ok(!controls["catalog-view"].hidden,"Unknown route returns to catalogue");
-report(JSON.stringify({checks,styles:styles.length,measurements:Object.keys(b.measurements).length,relations:b.styleRelations.length,regions:Object.keys(b.regions).length,events:b.guide.history.length,process:b.guide.process.length,paths:b.flavorPaths.length,products:b.products.length,domesticProducts:domestic.length,productCountries:new Set(domestic.map(p=>p.region)).size,productStyles:new Set(domestic.map(p=>p.style)).size,productSources:Object.keys(window.ATLAS.productSources).length,sources:b.sources.length,localDocsChecked:!!docs,localProductDocsChecked:!!productDocs}));
+report(JSON.stringify({checks,styles:styles.length,measurements:Object.keys(b.measurements).length,relations:b.styleRelations.length,regions:Object.keys(b.regions).length,events:b.guide.history.length,process:b.guide.process.length,paths:b.flavorPaths.length,products:b.products.length,domesticProducts:domestic.length,productCountries:new Set(domestic.map(p=>p.region)).size,productStyles:new Set(domestic.map(p=>p.style)).size,productSources:Object.keys(window.ATLAS.productSources).length,sources:b.sources.length,ingredients:b.ingredients.length,localDocsChecked:!!docs,localProductDocsChecked:!!productDocs}));
