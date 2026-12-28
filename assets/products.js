@@ -85,7 +85,7 @@ window.BeerProducts = (() => {
       ["유통 상태",p=>esc(statusLabel(p))],["공개 원료",p=>esc(show(p.ingredients))],["공개 풍미",p=>esc(show(p.flavor))],
       ["수치·특성 출처",p=>src(p.source,p.market)+'<small>'+esc(p.checked)+'</small>']
     ];
-    return '<div class="product-compare-toolbar"><div><h2>제품 비교 <span>'+chosen.length+' / '+maxCompare+'</span></h2><p class="note">제품 카드에서 2~4개를 선택하세요. 검색·필터를 바꿔도 선택은 유지됩니다.</p></div><div class="product-compare-actions"><button type="button" data-compare-action="toggle" '+(chosen.length<2?'disabled':'')+'>'+(expanded?'비교 접기':'비교 열기')+'</button><button type="button" data-compare-action="clear" '+(!chosen.length?'disabled':'')+'>선택 해제</button></div></div>'+
+    return '<div class="product-compare-toolbar"><div><h2>제품 비교 <span>'+chosen.length+' / '+maxCompare+'</span></h2><p class="note">2~4개 제품을 선택해 비교하세요.</p></div><div class="product-compare-actions"><button type="button" data-compare-action="toggle" aria-expanded="'+Boolean(expanded&&chosen.length>=2)+'" '+(chosen.length<2?'disabled':'')+'>'+(expanded?'비교 접기':'비교 열기')+'</button><button type="button" data-compare-action="clear" '+(!chosen.length?'disabled':'')+'>선택 해제</button></div></div>'+
       (chosen.length?'<div class="product-compare-selected">'+chosen.map(p=>'<button type="button" data-compare-product="'+esc(p.id)+'" aria-label="'+esc(p.ko)+' 비교 선택 해제">'+esc(p.ko)+' ×</button>').join("")+'</div>':'')+
       (expanded&&chosen.length>=2?'<div class="product-compare-scroll" tabindex="0" aria-label="제품 비교표"><table class="product-compare-table" style="min-width:'+(132+chosen.length*165)+'px"><caption class="sr-only">선택 제품 공개 사양 비교</caption><thead><tr><th scope="col">항목</th>'+chosen.map(p=>'<th scope="col">'+picture(p)+'<a href="#'+esc(p.id)+'">'+esc(p.ko)+'</a><small>'+esc(p.name)+'</small></th>').join("")+'</tr></thead><tbody>'+
       rows.map(([label,fn])=>'<tr><th scope="row">'+esc(label)+'</th>'+chosen.map(p=>'<td>'+fn(p)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><p class="note">막대는 선택한 제품의 동일 단위 중 최댓값 대비 비율입니다. 수치가 없는 제품은 미확인으로 표시하고, IBU·EBU와 SRM·EBC는 각각 분리합니다. 스타일 기준값을 제품 수치로 대체하지 않습니다.</p>':'');
@@ -137,19 +137,30 @@ window.BeerProducts = (() => {
         compareIds=compareIds.includes(id)?compareIds.filter(x=>x!==id):selection([...compareIds,id]);
         if(compareIds.length<2)compareOpen=false;
         updateUrl();renderList();
-        if(!panel.hidden){const p=products.find(x=>x.id===activeRoute);if(p){panel.innerHTML=detail(p,compareIds.includes(p.id),compareIds.length>=maxCompare);bindPictures(panel);bindCompare(panel);bindBack();panel.querySelectorAll("[data-compare-product]")[0]?.focus();}}
+        if(!panel.hidden){refreshDetailComparison();panel.querySelectorAll("[data-compare-product]")[0]?.focus({preventScroll:true});}
         else {
-          const btn=[...$("catalog-results").querySelectorAll("[data-compare-product]"),...$("product-comparison").querySelectorAll("[data-compare-product]")].find(x=>x.dataset.compareProduct===id);btn?.focus();
+          const btn=[...$("catalog-results").querySelectorAll("[data-compare-product]")].find(x=>x.dataset.compareProduct===id);btn?.focus({preventScroll:true});
         }
       });
     }
+    function refreshDetailComparison(){
+      if(panel.hidden)return;
+      const p=products.find(x=>x.id===activeRoute);
+      if(p){panel.innerHTML=detail(p,compareIds.includes(p.id),compareIds.length>=maxCompare);bindPictures(panel);bindCompare(panel);bindBack();}
+    }
     function renderCompare(){
       const holder=$("product-comparison");if(!holder)return;
+      holder.hidden=!compareIds.length;
+      holder.classList?.toggle("compare-expanded",compareOpen&&compareIds.length>=2);
       holder.innerHTML=comparison(compareIds,compareOpen);
       bindCompare(holder);bindPictures(holder);
       holder.querySelectorAll("[data-compare-action]").forEach(btn=>btn.onclick=()=>{
         const action=btn.dataset.compareAction;
-        if(action==="clear"){compareIds=[];compareOpen=false;updateUrl();renderList();}
+        if(action==="clear"){
+          compareIds=[];compareOpen=false;updateUrl();renderList();refreshDetailComparison();
+          (panel.hidden?inputs.q:panel.querySelectorAll("[data-compare-product]")[0])?.focus({preventScroll:true});
+          return;
+        }
         else {compareOpen=!compareOpen;renderCompare();}
         [...holder.querySelectorAll("[data-compare-action]")].find(x=>x.dataset.compareAction===action)?.focus();
       });

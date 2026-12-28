@@ -279,11 +279,13 @@ globalThis.scrollY=0;globalThis.scrollTo=(_,y)=>{globalThis.scrollY=y;};
 const setRoute=target=>{current=new URLDouble(typeof target==="string"?(target.startsWith("#")?current.origin+current.pathname+current.search+target:target):target.href);};
 globalThis.history={state:null,replaceState(state,_,target){this.state=state;setRoute(target);},pushState(state,_,target){stack.push([this.state,current.href]);this.state=state;setRoute(target);},back(){const prev=stack.pop();if(!prev)return;this.state=prev[0];setRoute(prev[1]);browserEvents.popstate?.();browserEvents.hashchange?.();}};
 class CatalogueControl{
-  constructor(id){this.id=id;this.hidden=id==="product-detail-view";this.value=id==="group-by"?"group":"";this.innerHTML="";this.events={};this.options=[{outerHTML:'<option value="">전체</option>'}];}
+  constructor(id){this.id=id;this.hidden=id==="product-detail-view";this.value=id==="group-by"?"group":"";this.innerHTML="";this.events={};this.classes=new Set();this.classList={toggle:(key,on)=>on?this.classes.add(key):this.classes.delete(key)};this.options=[{outerHTML:'<option value="">전체</option>'}];}
   addEventListener(k,fn){this.events[k]=fn;} querySelectorAll(selector){
     const attr=selector.match(/^\[(data-compare-[a-z]+)\]$/)?.[1];if(!attr)return [];
+    if(this.queryHtml!==this.innerHTML){this.queryHtml=this.innerHTML;this.queryCache={};}
+    if(this.queryCache[selector])return this.queryCache[selector];
     const key=attr.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase());
-    return [...this.innerHTML.matchAll(new RegExp(attr+'="([^"]+)"','g'))].map(m=>({dataset:{[key]:m[1]},focus(){}}));
+    return this.queryCache[selector]=[...this.innerHTML.matchAll(new RegExp(attr+'="([^"]+)"','g'))].map(m=>({dataset:{[key]:m[1]},focus(){}}));
   } focus(){this.focused=true;}
 }
 const controls={};document.getElementById=id=>controls[id]||=(new CatalogueControl(id));
@@ -306,6 +308,17 @@ ok(current.searchParams.get("supply")==="domestic"&&controls["catalog-results"].
 history.replaceState(null,"",current.origin+current.pathname+"#not-a-real-product");browserEvents.hashchange();
 ok(controls["product-detail-view"].innerHTML.includes("제품을 찾을 수 없습니다"),"Unknown direct detail route");
 controls["back-to-catalog"].onclick();ok(!controls["catalog-view"].hidden,"Unknown route returns to catalogue");
+const compareDock=controls["product-comparison"];
+controls["reset-products"].onclick();
+ok(compareDock.hidden,"Comparison overlay is hidden without selections");
+const pickProduct=id=>controls["catalog-results"].querySelectorAll("[data-compare-product]").find(b=>b.dataset.compareProduct===id).onclick();
+pickProduct("corona-extra");
+ok(!compareDock.hidden&&!compareDock.classes.has("compare-expanded")&&compareDock.innerHTML.includes("코로나 엑스트라"),"Selection shows compact comparison overlay");
+pickProduct("cass-fresh");
+compareDock.querySelectorAll("[data-compare-action]").find(b=>b.dataset.compareAction==="toggle").onclick();
+ok(compareDock.classes.has("compare-expanded")&&compareDock.innerHTML.includes("product-compare-table"),"Comparison overlay expands");
+compareDock.querySelectorAll("[data-compare-action]").find(b=>b.dataset.compareAction==="clear").onclick();
+ok(compareDock.hidden&&!compareDock.classes.has("compare-expanded")&&!current.searchParams.has("compare"),"Clearing closes comparison overlay");
 // Style explorer startup and explicit selection, using real graph rendering.
 const explorerControls={};
 const bodyClasses=new Set();
